@@ -39,13 +39,14 @@ AIRLINE = {'KL': 'KLM', 'EZY': 'easyJet', 'EK': 'Emirates', 'QR': 'Qatar Airways
     'TK': 'Turkish', 'VY': 'Vueling', 'LH': 'Lufthansa', 'CI': 'China Airlines', 'AF': 'Air France', 'BA': 'British Airways',
     'NE': 'SkyEurope', 'MH': 'Malaysia Airlines', 'TG': 'Thai Airways', 'CA': 'Air China', 'CZ': 'China Southern',
     'MU': 'China Eastern', 'W6': 'Wizz Air', 'FD': 'Thai AirAsia', 'DL': 'Delta', 'LX': 'Swiss', 'KU': 'Kuwait Airways',
-    'TH': 'THAI', 'SK': 'SAS', 'LS': 'Jet2', 'BD': 'bmi', 'XG': 'Clickair', '5J': 'Cebu Pacific'}
+    'TH': 'THAI', 'TG': 'Thai Airways', 'VZ': 'Thai Vietjet', 'PG': 'Bangkok Airways', 'SK': 'SAS', 'LS': 'Jet2', 'BD': 'bmi', 'XG': 'Clickair', '5J': 'Cebu Pacific'}
 FAMILY = {'737': 'Boeing 737', '747': 'Boeing 747', '757': 'Boeing 757', '767': 'Boeing 767', '777': 'Boeing 777',
     '787': 'Boeing 787', '330': 'Airbus A330', '340': 'Airbus A340', '350': 'Airbus A350', '380': 'Airbus A380',
     'A350': 'Airbus A350'}
 SPECIAL_TYPE = {'146-RJ85': 'Avro RJ85', '146-RJ100': 'Avro RJ100', 'F70': 'Fokker 70', 'DH8-400': 'Dash 8-400',
     'DH7-100': 'Dash 7', 'D28-200': 'Dornier 228', 'A72-500': 'ATR 72-500', 'A42-500': 'ATR 42-500',
-    '737-MAX-8': 'Boeing 737 MAX 8', 'A350': 'Airbus A350'}
+    '737-MAX-8': 'Boeing 737 MAX 8', 'A350': 'Airbus A350',
+    '350': 'Airbus A350', '32S': 'Airbus A320 family', 'A72': 'ATR 72'}
 
 
 def city(c): return CITY.get(c, A[c]['city'])
@@ -68,7 +69,7 @@ def type_name(t):
 def family(t):
     p = t.split('-')[0]
     if p in FAMILY: return FAMILY[p]
-    if t[:3] in ('A31', 'A32'): return 'A320 family'
+    if t[:3] in ('A31', 'A32') or t == '32S': return 'A320 family'
     return type_name(t)
 
 
