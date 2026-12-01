@@ -388,14 +388,36 @@ for c in sorted(codes, key=lambda c: (first_visit[c], c)):
     arows.append(f'<tr{rcls(afl)}><td><b>{c}</b></td><td>{place}</td><td><abbr title="{esc(COUNTRY.get(cc, cc))}">{cc}</abbr></td>'
                  f'{dcell(first_visit[c])}{ncell(dep[c])}{ncell(arr[c])}{ccell(afl)}</tr>')
 newest_ap = max(codes, key=lambda c: (first_visit[c], c))
+cty = lambda c: A[c]['country']
+crow = []
+for cc in sorted(countries, key=lambda k: (min(first_visit[c] for c in codes if cty(c) == k), k)):
+    aps = sorted((c for c in codes if cty(c) == cc), key=lambda c: first_visit[c])
+    legs = [(f, c) for f in rows for c in (f['dept'], f['arr']) if cty(c) == cc]
+    d = sum(dep[c] for c in aps); a = sum(arr[c] for c in aps); tot = d + a
+    p = sum(1 for f, _ in legs if f['pl'])
+    dom = [f for f in rows if cty(f['dept']) == cc and cty(f['arr']) == cc]
+    dates = sorted(f['date'] for f, _ in legs)
+    cities = list(dict.fromkeys(city(c) for c in aps))
+    cls_ = ' class="fut"' if p == tot else (' class="part"' if p else '')
+    crow.append(f'<tr{cls_}><td><b>{esc(COUNTRY.get(cc, cc))}</b></td><td>{cc}</td><td data-s="{len(aps)}">{tip(aps, 4)}</td>'
+                f'<td>{tip(cities, 3)}</td>{ncell(d)}{ncell(a)}<td class="num" data-s="{tot}">{pill(p, True)}{tot}</td>'
+                f'{ncell(len(dom), pill(npl(dom), True) + str(len(dom)) if dom else "—")}{dcell(dates[0])}{dcell(dates[-1])}</tr>')
 airports_page = pagehead('All airports', 'Airports', 'Every airport you have flown from or to, in the order you first visited. '
+                         'Switch to countries to group them by country. '
                          'The airport name is added in brackets where you used more than one airport in the same city.') + \
     tiles([(len(codes), 'Airports', '', None), (len(countries), 'Countries', '', None),
            (home, 'Most visited', f'{esc(city(home))} · {home_n} flights', None),
            (newest_ap, 'Newest', f'{esc(city(newest_ap))} · {ymd(first_visit[newest_ap])}', None)]) + \
+    '<div class="seg" role="group" aria-label="Group airports by"><button type="button" data-view="v-ap" aria-pressed="true">By airport</button>' \
+    '<button type="button" data-view="v-cc" aria-pressed="false">By country</button></div>' + \
+    '<div id="v-ap" class="view">' + \
     table('ta', [('Code', '', ''), ('City', '', ''), ('Country', '', ''), ('First visit', 's', 'ascending'),
                  ('Departed', 'n', ''), ('Arrived', 'n', ''), ('Total', 'n', '')], arows, 'airports',
-          'Type a code, city or country', tall=False)
+          'Type a code, city or country', tall=False) + '</div>' + \
+    '<div id="v-cc" class="view" hidden>' + \
+    table('tc', [('Country', '', ''), ('Code', '', ''), ('Airports', 'nl', ''), ('Cities', '', ''), ('Departed', 'n', ''),
+                 ('Arrived', 'n', ''), ('Total', 'n', ''), ('Domestic flights', 'n', ''), ('First visit', 's', 'ascending'),
+                 ('Last visit', 's', '')], crow, 'countries', 'Type a country, city or airport code', tall=False) + '</div>'
 
 # ---------- routes ----------
 by_route = collections.defaultdict(list)
