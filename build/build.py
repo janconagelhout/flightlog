@@ -29,8 +29,8 @@ CITY = {'BSL': 'Basel / Mulhouse', 'CFU': 'Corfu', 'CHQ': 'Chania', 'CRK': 'Clar
     'TFS': 'Tenerife', 'FUE': 'Fuerteventura', 'ACE': 'Lanzarote', 'FLR': 'Florence', 'SVQ': 'Seville', 'FRA': 'Frankfurt',
     'HHN': 'Frankfurt', 'GNI': 'Green Island', 'TTT': 'Taitung', 'PPS': 'Puerto Princesa', 'XIY': "Xi'an", 'YYZ': 'Toronto',
     'PMI': 'Palma de Mallorca', 'TOD': 'Tioman Island', 'UTP': 'U-Tapao', 'DUS': 'Düsseldorf', 'ZRH': 'Zürich',
-    'TSR': 'Timișoara', 'SZB': 'Kuala Lumpur', 'URC': 'Ürümqi', 'KEF': 'Reykjavík', 'CRL': 'Charleroi'}
-AIRPORT_NAME = {'KUL': 'KLIA', 'SZB': 'Subang', 'FRA': 'International', 'HHN': 'Hahn', 'ISL': 'Atatürk', 'IST': 'Istanbul Airport', 'SAW': 'Sabiha Gökçen', 'SXF': 'Schönefeld', 'TXL': 'Tegel',
+    'TSR': 'Timișoara', 'SZB': 'Kuala Lumpur', 'URC': 'Ürümqi', 'KEF': 'Reykjavík', 'CRL': 'Brussels', 'BGY': 'Milan', 'EWR': 'New York', 'RYG': 'Oslo'}
+AIRPORT_NAME = {'CRL': 'Charleroi', 'BRU': 'Zaventem', 'BGY': 'Bergamo', 'MXP': 'Malpensa', 'EWR': 'Newark', 'JFK': 'JFK', 'RYG': 'Rygge', 'OSL': 'Gardermoen', 'KUL': 'KLIA', 'SZB': 'Subang', 'FRA': 'International', 'HHN': 'Hahn', 'ISL': 'Atatürk', 'IST': 'Istanbul Airport', 'SAW': 'Sabiha Gökçen', 'SXF': 'Schönefeld', 'TXL': 'Tegel',
     'BER': 'Brandenburg', 'NAY': 'Nanyuan', 'PEK': 'Capital', 'PKX': 'Daxing', 'SHA': 'Hongqiao', 'PVG': 'Pudong',
     'HND': 'Haneda', 'NRT': 'Narita', 'BKK': 'Suvarnabhumi', 'DMK': 'Don Mueang', 'CGK': 'Soekarno-Hatta',
     'HLP': 'Halim Perdanakusuma', 'LHR': 'Heathrow', 'LGW': 'Gatwick', 'LTN': 'Luton', 'STN': 'Stansted', 'LCY': 'City',
