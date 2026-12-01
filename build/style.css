@@ -1,7 +1,7 @@
 /* Layout: one tall night-flight poster — map hero, departure-board tiles, then a two-column grid of findings */
 :root{
   --bg:#0b1626; --panel:#11213a; --line:#22385a; --ink:#e9eef6; --mute:#8ea2bf;
-  --amber:#ffb547; --land:#1a2e4c; --coast:#2a4670; --amber-dim:#a8742a; --sky:#6fc3ff;
+  --amber:#ffb547; --plan:#c4a5ff; --land:#1a2e4c; --coast:#2a4670; --amber-dim:#a8742a; --sky:#6fc3ff;
   --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
   --body:"IBM Plex Sans",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
@@ -68,8 +68,8 @@ tbody tr:hover{background:#16294a}
 td b{color:var(--ink);font-weight:500}
 .num{text-align:right}
 abbr{text-decoration:none;border-bottom:1px dotted var(--mute);cursor:help}
-tr.planned td{color:var(--mute);font-style:italic}
-.pl{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--bg);background:var(--sky);border-radius:3px;padding:1px 5px;margin-left:6px}
+tr.planned td{color:var(--plan);font-style:italic}
+.pl{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--bg);background:var(--plan);border-radius:3px;padding:1px 5px;margin-left:6px}
 .apn{color:var(--mute)}
 
 /* ---- multi-page: navigation ---- */
@@ -125,3 +125,18 @@ tr[data-route].on td b{color:var(--amber)}
 .seg button[aria-pressed="true"]{background:var(--amber);color:var(--bg)}
 .seg button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .view{display:grid;gap:12px;min-width:0}
+
+/* ---- planned flights ---- */
+.pcol{color:var(--plan)}
+.pp{display:inline-block;font-family:var(--mono);font-style:normal;font-size:10px;font-weight:600;letter-spacing:.06em;line-height:1.5;color:var(--bg);background:var(--plan);border-radius:3px;padding:0 5px;margin:0 6px;vertical-align:middle;text-transform:uppercase}
+.fact b .pp,.code .pp{font-size:11px}
+.bar .t{display:flex}
+.bar .t i.plan{background:repeating-linear-gradient(45deg,var(--plan) 0 3px,transparent 3px 6px)}
+.bar .v.hasp{color:var(--plan)}
+.np{font-size:.45em;color:var(--plan);margin-left:6px;vertical-align:super}
+tr.fut td{color:var(--plan);font-style:italic}
+tr.fut td b{color:var(--plan)}
+tr.part td:first-child{box-shadow:inset 3px 0 0 var(--plan)}
+tr.repeat.part td:first-child{box-shadow:inset 3px 0 0 var(--amber),inset 6px 0 0 var(--plan)}
+td.fd{color:var(--plan);font-style:italic}
+.pnote{font-family:var(--mono);font-size:13px;color:var(--plan);margin:10px 0 0}

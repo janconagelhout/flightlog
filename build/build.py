@@ -105,9 +105,15 @@ rows = list(csv.DictReader(open(os.path.join(ROOT, 'data', 'flights.csv'), encod
 rows.sort(key=lambda f: (f['date'], (f['time'] or '').zfill(4)))
 missing = {c for f in rows for c in (f['dept'], f['arr']) if c not in A}
 if missing: sys.exit(f'Unknown airport codes: {missing}. Add them to A in build.py.')
-past = [f for f in rows if f['date'] <= TODAY]
-planned = [f for f in rows if f['date'] > TODAY]
-for f in past: f['km'] = km(f['dept'], f['arr'])
+for f in rows:
+    f['km'] = km(f['dept'], f['arr'])
+    f['pl'] = f['date'] > TODAY
+planned = [f for f in rows if f['pl']]
+flown = [f for f in rows if not f['pl']]
+past = rows  # all statistics include planned flights; planned contributions are highlighted
+P = len(planned)
+planned_km = round(sum(f['km'] for f in planned))
+def npl(fl): return sum(1 for f in fl if f['pl'])
 
 # ---------- stats ----------
 N = len(past)
@@ -131,12 +137,17 @@ airlines = collections.Counter(airline(f['flight']) for f in past)
 families = collections.Counter(family(f['aircraft']) for f in past)
 single_types = sorted({type_name(t) for t, n in collections.Counter(f['aircraft'] for f in past).items() if n == 1})
 alone = sum(f['alone yes*/no'].strip() == '*' for f in past)
-redeye = sum(1 for f in past if f['time'].isdigit() and int(f['time']) < 500)
+is_redeye = lambda f: f['time'].isdigit() and int(f['time']) < 500
+redeye = sum(1 for f in past if is_redeye(f)); redeye_p = sum(1 for f in planned if is_redeye(f))
 cls = collections.Counter(f['class'] for f in past)
 first_class = [f for f in past if f['class'] == 'F']
 top_reg, top_reg_n = regs.most_common(1)[0]
 top_reg_flights = [f for f in past if f['registration'] == top_reg]
 home, home_n = visits.most_common(1)[0]
+fl_codes = {c for f in flown for c in (f['dept'], f['arr'])}
+new_codes = len(set(codes) - fl_codes)
+new_cc = len(countries - {A[c]['country'] for c in fl_codes})
+new_types = len(types - {f['aircraft'] for f in flown})
 
 
 # ---------- map ----------
@@ -144,7 +155,8 @@ def rid(a, b): return '-'.join(sorted((a, b)))
 
 
 mapdata = {
-    'routes': [[A[a]['lon'], A[a]['lat'], A[b]['lon'], A[b]['lat'], n, rid(a, b)] for (a, b), n in routes.items()],
+    'routes': [[A[a]['lon'], A[a]['lat'], A[b]['lon'], A[b]['lat'], n, rid(a, b),
+                all(f['pl'] for f in rows if rid(f['dept'], f['arr']) == rid(a, b))] for (a, b), n in routes.items()],
     'airports': [[A[c]['lon'], A[c]['lat'], c, visits[c]] for c in codes],
     'labels': [[c, 8, dy] for c, dy in [('AMS', -10), ('DOH', -8), ('DXB', 6), ('BKK', 4), ('PEK', -6), ('TPE', 4),
                                          ('JFK', 4), ('UIO', 4), ('KUL', 4)]],
@@ -178,7 +190,7 @@ def layout(page, title, body):
 <nav class="nav" aria-label="Pages"><div class="navin"><a class="brand" href="./">Janco's <span>Logbook</span></a><div class="links">{links}</div></div></nav>
 <div class="wrap">
 {body}
-  <footer>Distances are great-circle distances between airports. Statistics count flights up to {nice_date(TODAY)}; later flights are shown as planned.</footer>
+  <footer>Distances are great-circle distances between airports. Statistics include {plural(P, 'planned flight')} after {nice_date(TODAY)}; <span class="pcol">purple</span> marks numbers that include them.</footer>
 </div>
 {SCRIPT}
 </body>
@@ -187,10 +199,20 @@ def layout(page, title, body):
 
 
 # ---------- shared html helpers ----------
+def pill(p, short=False):
+    if not p: return ''
+    return f'<span class="pp" title="includes {plural(p, "planned flight")}">{p if short else plural(p, "planned", "planned")}</span>'
+
+
+def title_p(p): return f' title="includes {plural(p, "planned flight")}"' if p else ''
+
+
 def bars(items):
-    mx = max(v for _, v in items)
-    return ''.join(f'<div class="bar"><span class="k">{esc(k)}</span><span class="t"><i style="width:{v / mx * 100:.1f}%"></i>'
-                   f'</span><span class="v">{v}</span></div>' for k, v in items)
+    # items: [(label, total, planned)]; bars split flown / planned
+    mx = max(n for _, n, _ in items)
+    return ''.join(f'<div class="bar"><span class="k">{esc(k)}</span><span class="t"><i style="width:{(n - p) / mx * 100:.1f}%"></i>'
+                   f'<i class="plan" style="width:{p / mx * 100:.1f}%"></i></span>'
+                   f'<span class="v{" hasp" if p else ""}"{title_p(p)}>{n}</span></div>' for k, n, p in items)
 
 
 def tiles(items, four=True):
@@ -199,17 +221,23 @@ def tiles(items, four=True):
         tag = f'a href="{href(link)}"' if link else 'div'
         end = 'a' if link else 'div'
         sub = f'<span class="s">{s}</span>' if s else ''
+        if isinstance(n, tuple): n = f'{n[0]}' + (f'<span class="np" title="includes planned flights">◷</span>' if n[1] else '')
         out.append(f'<{tag} class="tile"><span class="n">{n}</span><span class="l">{l}</span>{sub}</{end}>')
     return f'<div class="board{" four" if four else ""}">{"".join(out)}</div>'
 
 
 def pagehead(eyebrow, title, intro):
-    return f'<header class="pagehead"><div class="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{intro}</p></header>'
+    legend = (f' <span class="pcol">Purple</span> marks numbers that include your {plural(P, "planned flight")}.' if P else '')
+    return f'<header class="pagehead"><div class="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{intro}{legend}</p></header>'
 
 
 def ap(c): return f'<abbr title="{esc(city(c))}, {esc(COUNTRY.get(A[c]["country"], A[c]["country"]))}">{c}</abbr>'
-def dcell(d): return f'<td data-s="{d}">{ymd(d)}</td>'
+def dcell(d): return f'<td data-s="{d}"{" class=\"fd\" title=\"planned\"" if d > TODAY else ""}>{ymd(d)}</td>'
 def ncell(v, txt=None): return f'<td class="num" data-s="{v}">{txt if txt is not None else fmt(v)}</td>'
+def ccell(fl): p = npl(fl); return f'<td class="num" data-s="{len(fl)}">{pill(p, True)}{len(fl)}</td>'
+def rcls(fl, extra=''):
+    p = npl(fl); c = ' '.join(x for x in (extra, 'fut' if p == len(fl) else ('part' if p else '')) if x)
+    return f' class="{c}"' if c else ''
 def tip(items, limit=3):
     items = list(items)
     shown = ', '.join(esc(x) for x in items[:limit])
@@ -231,15 +259,21 @@ def years_svg():
     W, H, pl, pb, pt = 520, 200, 26, 22, 14
     mx = max(50, math.ceil(peak_n / 25) * 25)
     bw = (W - pl) / len(year_list)
-    s = f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Flights per year">'
+    s = (f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Flights per year"><defs><pattern id="hatch" width="5" height="5" '
+         f'patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--bg)"/>'
+         f'<line x1="0" y1="0" x2="0" y2="5" stroke="var(--plan)" stroke-width="2"/></pattern></defs>')
     for t in range(0, mx + 1, 25):
         y = pt + (H - pb - pt) * (1 - t / mx)
         s += (f'<line x1="{pl}" x2="{W}" y1="{y:.1f}" y2="{y:.1f}" stroke="var(--line)"/>'
               f'<text x="{pl - 6}" y="{y + 4:.1f}" text-anchor="end" fill="var(--mute)" font-family="IBM Plex Mono,monospace" font-size="10">{t}</text>')
+    pyears = collections.Counter(f['date'][:4] for f in planned)
     for i, (yr, n) in enumerate(year_list):
         h = (H - pb - pt) * n / mx; x = pl + i * bw + 1.5; peak = yr == peak_year; cx = x + (bw - 3) / 2
-        s += (f'<rect x="{x:.1f}" y="{H - pb - h:.1f}" width="{bw - 3:.1f}" height="{h:.1f}" fill="var({"--amber" if peak else "--sky"})" '
+        p = pyears.get(yr, 0); hp = (H - pb - pt) * p / mx; hf = h - hp
+        s += (f'<rect x="{x:.1f}" y="{H - pb - hf:.1f}" width="{bw - 3:.1f}" height="{hf:.1f}" fill="var({"--amber" if peak else "--sky"})" '
               f'opacity="{1 if peak else .75}"><title>{yr}: {n}</title></rect>')
+        if p: s += (f'<rect x="{x + .5:.1f}" y="{H - pb - h + .5:.1f}" width="{bw - 4:.1f}" height="{max(hp - 1, 0):.1f}" fill="url(#hatch)" '
+                    f'stroke="var(--plan)" stroke-width="1"><title>{yr}: {n} ({p} planned)</title></rect>')
         if peak: s += f'<text x="{cx:.1f}" y="{H - pb - h - 5:.1f}" text-anchor="middle" fill="var(--amber)" font-family="IBM Plex Mono,monospace" font-size="10">{n}</text>'
         if int(yr) % 5 == 0: s += f'<text x="{cx:.1f}" y="{H - 6}" text-anchor="middle" fill="var(--mute)" font-family="IBM Plex Mono,monospace" font-size="10">{yr}</text>'
     return s + '</svg>'
@@ -250,7 +284,7 @@ def strip(f, label):
     seat = f' · seat {esc(f["seat"])}' if f['seat'] else ''
     return (f'<div class="strip"><span class="code">{f["dept"]}</span><span class="mid"><b>{fmt(round(f["km"]))} km</b>'
             f'{esc(f["flight"])} · {esc(type_name(f["aircraft"]))}</span><span class="code">{f["arr"]}</span>'
-            f'<span class="tag">{label}{extra} · {nice_date(f["date"])}{seat}</span></div>')
+            f'<span class="tag">{label}{extra} · {nice_date(f["date"])}{seat}{" <span class=\"pp\">planned</span>" if f["pl"] else ""}</span></div>')
 
 
 def plural(n, one, many=None): return f'{n} {one if n == 1 else (many or one + "s")}'
@@ -268,21 +302,25 @@ first_month = datetime.date(int(past[0]['date'][:4]), int(past[0]['date'][4:6]),
 last_month = datetime.date(int(past[-1]['date'][:4]), int(past[-1]['date'][4:6]), 1).strftime('%b %Y')
 home_share = 'more than half of the total' if home_n * 2 > N else f'{home_n / N:.0%} of the total'
 
+PV = collections.Counter([f['dept'] for f in planned] + [f['arr'] for f in planned])
+PA = collections.Counter(airline(f['flight']) for f in planned)
+PF = collections.Counter(family(f['aircraft']) for f in planned)
+last_flown_month = datetime.date(int(flown[-1]['date'][:4]), int(flown[-1]['date'][4:6]), 1).strftime('%b %Y')
 summary = f'''
   <header class="hero">
     <div>
-      <div class="eyebrow">Janco's flight log · {first_month} – {last_month}</div>
-      <h1>{fmt(total_km)} km<small>flown across {N} flights</small></h1>
+      <div class="eyebrow">Janco's flight log · {first_month} – {last_month}{f' · <span class="pcol">incl. {P} planned</span>' if P else ''}</div>
+      <h1>{fmt(total_km)} km<small>across {N} flights</small></h1>{f'<p class="pnote">Includes {fmt(planned_km)} km on {P} planned flights</p>' if P else ''}
     </div>
     <div class="equiv">
       <div><b>{total_km / 40075:.1f}×</b>around the Earth</div>
       <div><b>{total_km / 384400:.1f}×</b>to the Moon</div>
     </div>
   </header>
-  <div class="map" aria-label="Map of every route flown">{MAP['svg']}<span class="cap">Every route flown · amber = flown 5 times or more</span></div>
-  {tiles([(N, 'Flights', '', 'flights'), (len(codes), 'Airports', '', 'airports'), (len(countries), 'Countries', '', 'airports'),
-          (len(types), 'Aircraft types', '', 'aircraft'), (len(regs), 'Different aircraft', '', 'registrations'),
-          (f'~{round(hours / 24)}', 'Days in the air*', '', None)], four=False)}
+  <div class="map" aria-label="Map of every route flown">{MAP['svg']}<span class="cap">Every route flown · amber = flown 5 times or more · dashed purple = planned only</span></div>
+  {tiles([((N, P), 'Flights', '', 'flights'), ((len(codes), new_codes), 'Airports', '', 'airports'), ((len(countries), new_cc), 'Countries', '', 'airports'),
+          ((len(types), new_types), 'Aircraft types', '', 'aircraft'), (len(regs), 'Different aircraft', '', 'registrations'),
+          ((f'~{round(hours / 24)}', P), 'Days in the air*', '', None)], four=False)}
   <div class="grid">
     <section class="years">
       <h2>Flights <span>per year</span></h2>
@@ -291,7 +329,7 @@ summary = f'''
     </section>
     <section>
       <h2>Home <span>base</span></h2>
-      <div class="bars">{bars([(f"{c} {city(c)}", n) for c, n in visits.most_common(7)])}</div>
+      <div class="bars">{bars([(f"{c} {city(c)}", n, PV[c]) for c, n in visits.most_common(7)])}</div>
       <p class="note">{esc(city(home))} features in {home_n} flights, {home_share}. The most-flown route is {top_route[0]} ⇄ {top_route[1]} ({top_route_n} times).</p>
     </section>
     <section>
@@ -301,18 +339,18 @@ summary = f'''
     </section>
     <section>
       <h2>Favourite <span>airlines</span></h2>
-      <div class="bars">{bars(airlines.most_common(8))}</div>
+      <div class="bars">{bars([(k, n, PA[k]) for k, n in airlines.most_common(8)])}</div>
     </section>
     <section>
       <h2>Aircraft <span>families</span></h2>
-      <div class="bars">{bars(families.most_common(8))}</div>
+      <div class="bars">{bars([(k, n, PF[k]) for k, n in families.most_common(8)])}</div>
       <p class="note">The {families.most_common(1)[0][0]} is the most flown family. {len(single_types)} types were flown only once, including {", ".join(single_types[:3])}.</p>
     </section>
     <section>
       <h2>Good <span>to know</span></h2>
       <div class="facts">
-        <div class="fact"><b>{alone}</b><p>flights travelled alone ({alone / N:.0%})</p></div>
-        <div class="fact"><b>{redeye}</b><p>red-eyes departing between midnight and 5 am</p></div>
+        <div class="fact"><b>{alone}</b><p>flights travelled alone ({alone / N:.0%}){f'. Planned flights are not marked yet' if P else ''}</p></div>
+        <div class="fact"><b>{redeye}{pill(redeye_p, True)}</b><p>red-eyes departing between midnight and 5 am</p></div>
         <div class="fact"><b>{up_front}</b><p>flights up front: {cls['C']} in business, {cls['F']} in first{fc_txt}</p></div>
         <div class="fact"><b>{top_reg_n}×</b><p>on the same {esc(reg_type)}, {esc(top_reg)}, in {reg_years_txt}</p></div>
       </div>
@@ -346,8 +384,9 @@ for c in sorted(codes, key=lambda c: (first_visit[c], c)):
     nm = AIRPORT_NAME.get(c, A[c]['name']) if bycity[city(c)] > 1 else ''
     place = esc(city(c)) + (f' <span class="apn">({esc(nm)})</span>' if nm else '')
     cc = A[c]['country']
-    arows.append(f'<tr><td><b>{c}</b></td><td>{place}</td><td><abbr title="{esc(COUNTRY.get(cc, cc))}">{cc}</abbr></td>'
-                 f'{dcell(first_visit[c])}{ncell(dep[c])}{ncell(arr[c])}{ncell(visits[c])}</tr>')
+    afl = [f for f in rows if c in (f['dept'], f['arr'])]
+    arows.append(f'<tr{rcls(afl)}><td><b>{c}</b></td><td>{place}</td><td><abbr title="{esc(COUNTRY.get(cc, cc))}">{cc}</abbr></td>'
+                 f'{dcell(first_visit[c])}{ncell(dep[c])}{ncell(arr[c])}{ccell(afl)}</tr>')
 newest_ap = max(codes, key=lambda c: (first_visit[c], c))
 airports_page = pagehead('All airports', 'Airports', 'Every airport you have flown from or to, in the order you first visited. '
                          'The airport name is added in brackets where you used more than one airport in the same city.') + \
@@ -370,8 +409,8 @@ for r, fl in sorted(by_route.items(), key=lambda x: (-len(x[1]), x[0])):
     al = [k for k, _ in collections.Counter(airline(f['flight']) for f in fl).most_common()]
     ty = [k for k, _ in collections.Counter(type_name(f['aircraft']) for f in fl).most_common()]
     label = f'{a} ⇄ {b} · {city(a)} – {city(b)} · {fmt(dist)} km · {len(fl)}×'
-    rrows.append(f'<tr data-route="{r}" data-label="{esc(label)}"><td><b>{a} ⇄ {b}</b> <span class="muted">{esc(city(a))} – {esc(city(b))}</span></td>'
-                 f'{ncell(len(fl))}<td class="num" data-s="{out}">{out} / {back}</td>{ncell(dist)}{ncell(round(sum(f['km'] for f in fl)))}'
+    rrows.append(f'<tr{rcls(fl)} data-route="{r}" data-label="{esc(label)}"><td><b>{a} ⇄ {b}</b> <span class="muted">{esc(city(a))} – {esc(city(b))}</span></td>'
+                 f'{ccell(fl)}<td class="num" data-s="{out}">{out} / {back}</td>{ncell(dist)}{ncell(round(sum(f['km'] for f in fl)))}'
                  f'<td>{tip(al)}</td><td>{tip(ty, 2)}</td>{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
 once = sum(1 for fl in by_route.values() if len(fl) == 1)
 far_route = max(by_route, key=lambda r: by_route[r][0]['km'])
@@ -380,7 +419,7 @@ routes_page = pagehead('All routes', 'Routes', 'Each airport pair counts as one 
                        'Click a route in the table or on the map to zoom to it.') + \
     f'''<div class="map rmap" aria-label="Interactive route map">{MAP['svg']}
     <div class="mapbar" hidden><span class="lbl"></span><button type="button" class="reset">Show all</button></div>
-    <span class="cap">Click a route to zoom in · amber = flown 5 times or more</span></div>
+    <span class="cap">Click a route to zoom in · amber = flown 5 times or more · dashed purple = planned only</span></div>
     <script type="application/json" id="bbox">{json.dumps(MAP['bbox'])}</script>''' + \
     tiles([(len(by_route), 'Routes', f'{once} flown only once', None),
            (f'{top_route_n}×', 'Most flown', f'{top_route[0]} ⇄ {top_route[1]}', None),
@@ -400,7 +439,7 @@ for t, fl in sorted(by_type.items(), key=lambda x: (-len(x[1]), type_name(x[0]))
     al = [k for k, _ in collections.Counter(airline(f['flight']) for f in fl).most_common()]
     nreg = len({f['registration'] for f in fl if f['registration']})
     lf = max(fl, key=lambda f: f['km'])
-    trows.append(f'<tr><td><b>{esc(type_name(t))}</b></td><td>{esc(family(t))}</td>{ncell(len(fl))}{ncell(tkm)}'
+    trows.append(f'<tr{rcls(fl)}><td><b>{esc(type_name(t))}</b></td><td>{esc(family(t))}</td>{ccell(fl)}{ncell(tkm)}'
                  f'{ncell(round(tkm / len(fl)))}<td>{tip(al)}</td>{ncell(nreg)}'
                  f'<td data-s="{round(lf["km"])}">{lf["dept"]}–{lf["arr"]} <span class="muted">{fmt(round(lf["km"]))} km</span></td>'
                  f'{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
@@ -417,7 +456,7 @@ for fam, fl in sorted(by_fam.items(), key=lambda x: (-len(x[1]), x[0])):
     al = [k for k, _ in collections.Counter(airline(f['flight']) for f in fl).most_common()]
     nreg = len({f['registration'] for f in fl if f['registration']})
     lf = max(fl, key=lambda f: f['km'])
-    fam_rows.append(f'<tr><td><b>{esc(fam)}</b></td><td data-s="{len(tys)}">{tip(tys, 2)}</td>{ncell(len(fl))}{ncell(tkm)}'
+    fam_rows.append(f'<tr{rcls(fl)}><td><b>{esc(fam)}</b></td><td data-s="{len(tys)}">{tip(tys, 2)}</td>{ccell(fl)}{ncell(tkm)}'
                     f'{ncell(round(tkm / len(fl)))}<td>{tip(al)}</td>{ncell(nreg)}'
                     f'<td data-s="{round(lf["km"])}">{lf["dept"]}–{lf["arr"]} <span class="muted">{fmt(round(lf["km"]))} km</span></td>'
                     f'{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
@@ -448,10 +487,10 @@ for g, fl in sorted(by_reg.items(), key=lambda x: (-len(x[1]), x[1][0]['date']))
     n = len(fl)
     ty = [k for k, _ in collections.Counter(type_name(f['aircraft']) for f in fl).most_common()]
     al = [k for k, _ in collections.Counter(airline(f['flight']) for f in fl).most_common()]
-    rts = [f'{f["dept"]}–{f["arr"]} ({f["date"][:4]})' for f in fl]
+    rts = [f'{f["dept"]}–{f["arr"]} ({f["date"][:4]}{", planned" if f["pl"] else ""})' for f in fl]
     chip = f'<span class="chip">{n}×</span>' if n > 1 else ''
-    grows.append(f'<tr{" class=\"repeat\"" if n > 1 else ""}><td><b>{esc(g)}</b>{chip}</td><td>{tip(ty, 1)}</td><td>{tip(al, 2)}</td>'
-                 f'{ncell(n)}<td class="wr">{esc(", ".join(rts))}</td>{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
+    grows.append(f'<tr{rcls(fl, "repeat" if n > 1 else "")}><td><b>{esc(g)}</b>{chip}</td><td>{tip(ty, 1)}</td><td>{tip(al, 2)}</td>'
+                 f'{ccell(fl)}<td class="wr">{esc(", ".join(rts))}</td>{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
 repeats = sum(1 for fl in by_reg.values() if len(fl) > 1)
 gap_reg = max((g for g in by_reg if len(by_reg[g]) > 1),
               key=lambda g: int(by_reg[g][-1]['date'][:4]) - int(by_reg[g][0]['date'][:4]))
@@ -479,7 +518,7 @@ for name, fl in sorted(by_al.items(), key=lambda x: (-len(x[1]), x[0])):
     naps = len({c for f in fl for c in (f['dept'], f['arr'])})
     ty = [k for k, _ in collections.Counter(type_name(f['aircraft']) for f in fl).most_common()]
     lf = max(fl, key=lambda f: f['km'])
-    lrows.append(f'<tr><td><b>{esc(name)}</b></td><td>{esc(code)}</td>{ncell(n)}{ncell(round(n / N * 1000), f"{n / N:.1%}")}'
+    lrows.append(f'<tr{rcls(fl)}><td><b>{esc(name)}</b></td><td>{esc(code)}</td>{ccell(fl)}{ncell(round(n / N * 1000), f"{n / N:.1%}")}'
                  f'{ncell(akm)}{ncell(nroutes)}{ncell(naps)}<td data-s="{len(ty)}">{tip(ty, 2)}</td>'
                  f'<td data-s="{round(lf["km"])}">{esc(lf["flight"])} {lf["dept"]}–{lf["arr"]}</td>{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
 al_counts = collections.Counter({k: len(v) for k, v in by_al.items()})
@@ -504,5 +543,5 @@ pages = {'index': ("Janco's Logbook", summary), 'flights': ('Flights · Janco\'s
          'registrations': ('Registrations · Janco\'s Logbook', regs_page), 'airlines': ('Airlines · Janco\'s Logbook', airlines_page)}
 for p, (title, body) in pages.items():
     open(os.path.join(OUT, f'{p}.html'), 'w', encoding='utf-8').write(layout(p, title, body))
-print(f'Built {len(pages)} pages: {N} flown + {len(planned)} planned flights, {fmt(total_km)} km, {len(codes)} airports, '
+print(f'Built {len(pages)} pages: {len(flown)} flown + {len(planned)} planned flights, {fmt(total_km)} km, {len(codes)} airports, '
       f'{len(by_route)} routes, {len(by_type)} types, {len(by_reg)} registrations, {len(by_al)} airlines')
