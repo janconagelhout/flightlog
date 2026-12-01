@@ -399,7 +399,7 @@ for cc in sorted(countries, key=lambda k: (min(first_visit[c] for c in codes if 
     dates = sorted(f['date'] for f, _ in legs)
     cities = list(dict.fromkeys(city(c) for c in aps))
     cls_ = ' class="fut"' if p == tot else (' class="part"' if p else '')
-    crow.append(f'<tr{cls_}><td><b>{esc(COUNTRY.get(cc, cc))}</b></td><td>{cc}</td><td data-s="{len(aps)}">{tip(aps, 4)}</td>'
+    crow.append(f'<tr{cls_}><td><b>{esc(COUNTRY.get(cc, cc))}</b></td><td>{cc}</td><td data-s="{len(aps)}"><span class="cnt">{len(aps)}</span>{tip(aps, 4)}</td>'
                 f'<td>{tip(cities, 3)}</td>{ncell(d)}{ncell(a)}<td class="num" data-s="{tot}">{pill(p, True)}{tot}</td>'
                 f'{ncell(len(dom), pill(npl(dom), True) + str(len(dom)) if dom else "—")}{dcell(dates[0])}{dcell(dates[-1])}</tr>')
 airports_page = pagehead('All airports', 'Airports', 'Every airport you have flown from or to, in the order you first visited. '
