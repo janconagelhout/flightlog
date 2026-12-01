@@ -31,6 +31,13 @@
       th.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();sort();}});
     });
   });
+  // View switch: <div class="seg"><button data-view="id">
+  document.querySelectorAll('.seg').forEach(function(g){
+    var bs=[].slice.call(g.querySelectorAll('button[data-view]'));
+    bs.forEach(function(b){b.addEventListener('click',function(){
+      bs.forEach(function(x){var on=x===b;x.setAttribute('aria-pressed',on);document.getElementById(x.dataset.view).hidden=!on;});
+    });});
+  });
   // Routes map: click a route (map or table) to zoom to it
   var m=document.querySelector('.rmap');
   if(m){

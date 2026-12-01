@@ -16,6 +16,7 @@
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   color-scheme:dark;
 }
+[hidden]{display:none !important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
 .wrap{max-width:1120px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
@@ -125,6 +126,14 @@ tr[data-route]{cursor:pointer}
 tr[data-route].on{background:#1d3358}
 tr[data-route].on td b{color:var(--amber)}
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+
+/* ---- view switch ---- */
+.seg{display:inline-flex;justify-self:start;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.seg button{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);background:transparent;border:0;padding:9px 16px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--amber);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.view{display:grid;gap:12px;min-width:0}
 </style>
 </head>
 <body style="margin:0">
@@ -165,7 +174,7 @@ tr[data-route].on td b{color:var(--amber)}
     </section>
     <section>
       <h2>Aircraft <span>families</span></h2>
-      <div class="bars"><div class="bar"><span class="k">A320 family</span><span class="t"><i style="width:100.0%"></i></span><span class="v">132</span></div><div class="bar"><span class="k">Boeing 737</span><span class="t"><i style="width:99.2%"></i></span><span class="v">131</span></div><div class="bar"><span class="k">Boeing 777</span><span class="t"><i style="width:56.1%"></i></span><span class="v">74</span></div><div class="bar"><span class="k">Airbus A330</span><span class="t"><i style="width:24.2%"></i></span><span class="v">32</span></div><div class="bar"><span class="k">Airbus A380</span><span class="t"><i style="width:12.1%"></i></span><span class="v">16</span></div><div class="bar"><span class="k">Boeing 747</span><span class="t"><i style="width:8.3%"></i></span><span class="v">11</span></div><div class="bar"><span class="k">Airbus A350</span><span class="t"><i style="width:7.6%"></i></span><span class="v">10</span></div><div class="bar"><span class="k">Boeing 787</span><span class="t"><i style="width:7.6%"></i></span><span class="v">10</span></div></div>
+      <div class="bars"><div class="bar"><span class="k">A320 family</span><span class="t"><i style="width:100.0%"></i></span><span class="v">132</span></div><div class="bar"><span class="k">Boeing 737</span><span class="t"><i style="width:99.2%"></i></span><span class="v">131</span></div><div class="bar"><span class="k">Boeing 777</span><span class="t"><i style="width:56.1%"></i></span><span class="v">74</span></div><div class="bar"><span class="k">Airbus A330</span><span class="t"><i style="width:24.2%"></i></span><span class="v">32</span></div><div class="bar"><span class="k">Airbus A380</span><span class="t"><i style="width:12.1%"></i></span><span class="v">16</span></div><div class="bar"><span class="k">Embraer E-Jet</span><span class="t"><i style="width:10.6%"></i></span><span class="v">14</span></div><div class="bar"><span class="k">Boeing 747</span><span class="t"><i style="width:8.3%"></i></span><span class="v">11</span></div><div class="bar"><span class="k">Airbus A350</span><span class="t"><i style="width:7.6%"></i></span><span class="v">10</span></div></div>
       <p class="note">The A320 family is the most flown family. 13 types were flown only once, including ATR 42-500, ATR 72-500, Airbus A220.</p>
     </section>
     <section>
@@ -214,6 +223,13 @@ tr[data-route].on td b{color:var(--amber)}
       th.addEventListener('click',sort);
       th.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();sort();}});
     });
+  });
+  // View switch: <div class="seg"><button data-view="id">
+  document.querySelectorAll('.seg').forEach(function(g){
+    var bs=[].slice.call(g.querySelectorAll('button[data-view]'));
+    bs.forEach(function(b){b.addEventListener('click',function(){
+      bs.forEach(function(x){var on=x===b;x.setAttribute('aria-pressed',on);document.getElementById(x.dataset.view).hidden=!on;});
+    });});
   });
   // Routes map: click a route (map or table) to zoom to it
   var m=document.querySelector('.rmap');

@@ -7,6 +7,7 @@
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   color-scheme:dark;
 }
+[hidden]{display:none !important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
 .wrap{max-width:1120px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
@@ -116,3 +117,11 @@ tr[data-route]{cursor:pointer}
 tr[data-route].on{background:#1d3358}
 tr[data-route].on td b{color:var(--amber)}
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+
+/* ---- view switch ---- */
+.seg{display:inline-flex;justify-self:start;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.seg button{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);background:transparent;border:0;padding:9px 16px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--amber);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.view{display:grid;gap:12px;min-width:0}

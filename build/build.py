@@ -78,6 +78,11 @@ def family(t):
     p = t.split('-')[0]
     if p in FAMILY: return FAMILY[p]
     if t[:3] in ('A31', 'A32') or t == '32S': return 'A320 family'
+    if t.startswith('E1'): return 'Embraer E-Jet'
+    if t.startswith('CRJ'): return 'Bombardier CRJ'
+    if t.startswith('146'): return 'BAe 146 / Avro RJ'
+    if t.startswith(('A42', 'A72')): return 'ATR 42/72'
+    if t.startswith(('DH8', 'DH7')): return 'De Havilland Dash 7/8'
     return type_name(t)
 
 
@@ -397,15 +402,36 @@ type_counts = collections.Counter({t: len(fl) for t, fl in by_type.items()})
 top_t, top_t_n = type_counts.most_common(1)[0]
 km_t = max(by_type, key=lambda t: sum(f['km'] for f in by_type[t]))
 new_t = max(by_type, key=lambda t: by_type[t][0]['date'])
-aircraft_page = pagehead('All aircraft types', 'Aircraft', 'Every aircraft type you have flown, as written in your log. '
-                         'Longest is the longest single flight on that type.') + \
-    tiles([(len(by_type), 'Types', f'in {len(families)} families', None),
-           (top_t_n, 'Most flown', esc(type_name(top_t)), None),
+by_fam = collections.defaultdict(list)
+for f in past: by_fam[family(f['aircraft'])].append(f)
+fam_rows = []
+for fam, fl in sorted(by_fam.items(), key=lambda x: (-len(x[1]), x[0])):
+    tkm = round(sum(f['km'] for f in fl))
+    tys = [k for k, _ in collections.Counter(type_name(f['aircraft']) for f in fl).most_common()]
+    al = [k for k, _ in collections.Counter(airline(f['flight']) for f in fl).most_common()]
+    nreg = len({f['registration'] for f in fl if f['registration']})
+    lf = max(fl, key=lambda f: f['km'])
+    fam_rows.append(f'<tr><td><b>{esc(fam)}</b></td><td data-s="{len(tys)}">{tip(tys, 2)}</td>{ncell(len(fl))}{ncell(tkm)}'
+                    f'{ncell(round(tkm / len(fl)))}<td>{tip(al)}</td>{ncell(nreg)}'
+                    f'<td data-s="{round(lf["km"])}">{lf["dept"]}–{lf["arr"]} <span class="muted">{fmt(round(lf["km"]))} km</span></td>'
+                    f'{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
+aircraft_page = pagehead('All aircraft', 'Aircraft', 'Every aircraft type you have flown, as written in your log. '
+                         'Switch to families to group variants together, such as the A319, A320 and A321. '
+                         'Longest is the longest single flight on that type or family.') + \
+    tiles([(len(by_type), 'Types', f'in {len(by_fam)} families', None),
+           (top_t_n, 'Most flown type', esc(type_name(top_t)), None),
            (fmt(round(sum(f['km'] for f in by_type[km_t]))), 'Most km on one type', esc(type_name(km_t)), None),
            (esc(type_name(new_t)).split(' ', 1)[-1], 'Newest type', f'{esc(type_name(new_t))} · {ymd(by_type[new_t][0]["date"])}', None)]) + \
+    '<div class="seg" role="group" aria-label="Group aircraft by"><button type="button" data-view="v-type" aria-pressed="true">By type</button>' \
+    f'<button type="button" data-view="v-fam" aria-pressed="false">By family</button></div>' + \
+    '<div id="v-type" class="view">' + \
     table('tt', [('Type', '', ''), ('Family', '', ''), ('Flights', 'n', 'descending'), ('Total km', 'n', ''), ('Avg km', 'n', ''),
                  ('Airlines', '', ''), ('Registrations', 'n', ''), ('Longest', 'nl', ''), ('First', 's', ''), ('Last', 's', '')],
-          trows, 'types', 'Type an aircraft, family or airline', tall=False)
+          trows, 'types', 'Type an aircraft, family or airline', tall=False) + '</div>' + \
+    '<div id="v-fam" class="view" hidden>' + \
+    table('tfam', [('Family', '', ''), ('Types', 'nl', ''), ('Flights', 'n', 'descending'), ('Total km', 'n', ''), ('Avg km', 'n', ''),
+                   ('Airlines', '', ''), ('Registrations', 'n', ''), ('Longest', 'nl', ''), ('First', 's', ''), ('Last', 's', '')],
+          fam_rows, 'families', 'Type a family, aircraft or airline', tall=False) + '</div>'
 
 # ---------- registrations ----------
 by_reg = collections.defaultdict(list)
