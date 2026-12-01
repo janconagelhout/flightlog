@@ -27,10 +27,10 @@ COUNTRY = {'AE': 'United Arab Emirates', 'AT': 'Austria', 'AU': 'Australia', 'AZ
 CITY = {'BSL': 'Basel / Mulhouse', 'CFU': 'Corfu', 'CHQ': 'Chania', 'CRK': 'Clark', 'DAD': 'Da Nang', 'HAN': 'Hanoi',
     'SGN': 'Ho Chi Minh City', 'IST': 'Istanbul', 'KHH': 'Kaohsiung', 'KWL': 'Guilin', 'KRK': 'Kraków', 'LPA': 'Gran Canaria',
     'TFS': 'Tenerife', 'FUE': 'Fuerteventura', 'ACE': 'Lanzarote', 'FLR': 'Florence', 'SVQ': 'Seville', 'FRA': 'Frankfurt',
-    'HHN': 'Hahn', 'GNI': 'Green Island', 'TTT': 'Taitung', 'PPS': 'Puerto Princesa', 'XIY': "Xi'an", 'YYZ': 'Toronto',
+    'HHN': 'Frankfurt', 'GNI': 'Green Island', 'TTT': 'Taitung', 'PPS': 'Puerto Princesa', 'XIY': "Xi'an", 'YYZ': 'Toronto',
     'PMI': 'Palma de Mallorca', 'TOD': 'Tioman Island', 'UTP': 'U-Tapao', 'DUS': 'Düsseldorf', 'ZRH': 'Zürich',
-    'TSR': 'Timișoara', 'URC': 'Ürümqi', 'KEF': 'Reykjavík', 'CRL': 'Charleroi'}
-AIRPORT_NAME = {'ISL': 'Atatürk', 'IST': 'Istanbul Airport', 'SAW': 'Sabiha Gökçen', 'SXF': 'Schönefeld', 'TXL': 'Tegel',
+    'TSR': 'Timișoara', 'SZB': 'Kuala Lumpur', 'URC': 'Ürümqi', 'KEF': 'Reykjavík', 'CRL': 'Charleroi'}
+AIRPORT_NAME = {'KUL': 'KLIA', 'SZB': 'Subang', 'FRA': 'International', 'HHN': 'Hahn', 'ISL': 'Atatürk', 'IST': 'Istanbul Airport', 'SAW': 'Sabiha Gökçen', 'SXF': 'Schönefeld', 'TXL': 'Tegel',
     'BER': 'Brandenburg', 'NAY': 'Nanyuan', 'PEK': 'Capital', 'PKX': 'Daxing', 'SHA': 'Hongqiao', 'PVG': 'Pudong',
     'HND': 'Haneda', 'NRT': 'Narita', 'BKK': 'Suvarnabhumi', 'DMK': 'Don Mueang', 'CGK': 'Soekarno-Hatta',
     'HLP': 'Halim Perdanakusuma', 'LHR': 'Heathrow', 'LGW': 'Gatwick', 'LTN': 'Luton', 'STN': 'Stansted', 'LCY': 'City',
@@ -402,7 +402,7 @@ for cc in sorted(countries, key=lambda k: (min(first_visit[c] for c in codes if 
     dom = [f for f in rows if cty(f['dept']) == cc and cty(f['arr']) == cc]
     dates = sorted(f['date'] for f, _ in legs)
     cls_ = ' class="fut"' if p == tot else (' class="part"' if p else '')
-    crow.append(f'<tr{cls_}><td><b>{esc(COUNTRY.get(cc, cc))}</b></td><td>{cc}</td><td class="wr" data-s="{len(aps)}"><span class="cnt">{len(aps)}</span>{", ".join(ap(c) for c in aps)}</td>'
+    crow.append(f'<tr{cls_}><td><b>{esc(COUNTRY.get(cc, cc))}</b></td><td>{cc}</td><td class="wr" data-s="{len(aps)}"><div class="aplist"><span class="cnt">{len(aps)}</span><span>{", ".join(ap(c) for c in aps)}</span></div></td>'
                 f'{ncell(d)}{ncell(a)}<td class="num" data-s="{tot}">{pill(p, True)}{tot}</td>'
                 f'{ncell(len(dom), pill(npl(dom), True) + str(len(dom)) if dom else "—")}{dcell(dates[0])}{dcell(dates[-1])}</tr>')
 airports_page = pagehead('All airports', 'Airports', 'Every airport you have flown from or to, in the order you first visited. '
