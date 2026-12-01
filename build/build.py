@@ -365,7 +365,7 @@ summary = f'''
     <section>
       <h2>Good <span>to know</span></h2>
       <div class="facts">
-        <div class="fact"><b>{alone}</b><p>flights travelled alone ({alone / N:.0%}){f'. Planned flights are not marked yet' if P else ''}</p></div>
+        <div class="fact"><b>{alone}</b><p>flights travelled alone ({alone / N:.0%})</p></div>
         <div class="fact"><b>{redeye}{pill(redeye_p, True)}</b><p>red-eyes departing between midnight and 5 am</p></div>
         <div class="fact"><b>{up_front}</b><p>flights up front: {cls['C']} in business, {cls['F']} in first{fc_txt}</p></div>
         <div class="fact"><b>{top_reg_n}×</b><p>on the same {esc(reg_type)}, {esc(top_reg)}, in {reg_years_txt}</p></div>
