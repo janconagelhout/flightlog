@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aircraft · Janco's Logbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one tall night-flight poster — map hero, departure-board tiles, then a two-column grid of findings */
+:root{
+  --bg:#0b1626; --panel:#11213a; --line:#22385a; --ink:#e9eef6; --mute:#8ea2bf;
+  --amber:#ffb547; --land:#1a2e4c; --coast:#2a4670; --amber-dim:#a8742a; --sky:#6fc3ff;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(56px,11vw,132px);line-height:.88;margin:6px 0 0;letter-spacing:-.01em;text-wrap:balance}
+h1 small{display:block;font-size:.32em;font-weight:500;color:var(--mute);letter-spacing:.02em;margin-top:12px;line-height:1.1}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.equiv{display:flex;gap:28px;flex-wrap:wrap}
+.equiv div{font-family:var(--mono);font-size:13px;color:var(--mute)}
+.equiv b{display:block;font-family:var(--display);font-size:40px;font-weight:700;color:var(--sky);line-height:1}
+.map{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.map .cap{position:absolute;left:14px;bottom:10px;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.tile{background:#081120;padding:16px 14px 14px;display:grid;gap:6px}
+.tile .n{font-family:var(--display);font-weight:700;font-size:clamp(34px,4.6vw,52px);line-height:1;color:var(--amber);font-variant-numeric:tabular-nums}
+.tile .l{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+section{min-width:0}
+h2{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:.02em;margin:0 0 12px;text-transform:uppercase}
+h2 span{color:var(--amber)}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:13px}
+.bar .k{font-family:var(--mono);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t{height:10px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--amber)}
+.bar .v{font-family:var(--mono);text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.years svg{display:block;width:100%;height:auto}
+.strip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.strip+.strip{margin-top:10px}
+.code{font-family:var(--display);font-weight:900;font-size:44px;line-height:1;letter-spacing:.02em}
+.strip .mid{text-align:center;font-family:var(--mono);font-size:12px;color:var(--mute);min-width:0}
+.strip .mid b{display:block;color:var(--sky);font-size:20px;font-family:var(--display);font-weight:700;letter-spacing:.03em}
+.strip .tag{grid-column:1/-1;font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;border-top:1px dashed var(--line);padding-top:10px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fact{border-top:2px solid var(--amber);padding-top:10px}
+.fact b{font-family:var(--display);font-size:38px;font-weight:700;line-height:1;display:block}
+.fact p{margin:4px 0 0;color:var(--mute);font-size:13px}
+footer{font-family:var(--mono);font-size:11px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:820px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:440px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:96px minmax(0,1fr) 34px}.code{font-size:34px}}
+
+.full{display:grid;gap:12px;min-width:0}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tools label{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.tools input[type=search]{flex:1 1 260px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:var(--ink);font:14px var(--mono);padding:8px 10px}
+.tools input[type=search]:focus{outline:2px solid var(--amber);outline-offset:1px}
+.count{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.tbl.tall{max-height:70vh}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+thead th{position:sticky;top:0;background:#0d1b30;color:var(--amber);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;cursor:pointer;user-select:none;z-index:1}
+thead th:hover{color:var(--ink)}
+thead th[aria-sort]::after{content:" ↓";color:var(--sky)}
+thead th[aria-sort="ascending"]::after{content:" ↑"}
+tbody tr:hover{background:#16294a}
+td b{color:var(--ink);font-weight:500}
+.num{text-align:right}
+abbr{text-decoration:none;border-bottom:1px dotted var(--mute);cursor:help}
+tr.planned td{color:var(--mute);font-style:italic}
+.pl{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--bg);background:var(--sky);border-radius:3px;padding:1px 5px;margin-left:6px}
+.apn{color:var(--mute)}
+
+/* ---- multi-page: navigation ---- */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:#081120}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#081120;border-bottom:1px solid var(--line)}
+.navin{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{font-family:var(--display);font-weight:900;font-size:20px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);text-decoration:none;white-space:nowrap;padding-block:12px}
+.brand span{color:var(--amber)}
+.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0;margin-left:auto}
+.links::-webkit-scrollbar{display:none}
+.links a{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-decoration:none;padding:15px 10px 13px;border-bottom:2px solid transparent;white-space:nowrap}
+.links a:hover{color:var(--ink)}
+.links a[aria-current="page"]{color:var(--amber);border-bottom-color:var(--amber)}
+.links a:focus-visible,.brand:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+@media (max-width:820px){.brand{display:none}.links{margin-left:0}}
+
+/* ---- list pages ---- */
+.pagehead h1{font-size:clamp(44px,8vw,84px)}
+.pagehead p{color:var(--mute);margin:10px 0 0;max-width:65ch}
+.board.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile .s{font-family:var(--body);font-size:13px;color:var(--ink);line-height:1.35}
+@media (max-width:820px){.board.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.tile{text-decoration:none;color:inherit}
+a.tile:hover{background:#0d1b30}
+a.tile:hover .l{color:var(--ink)}
+.tbl.list{max-height:none}
+td.wr{white-space:normal;min-width:240px}
+.muted{color:var(--mute)}
+.chip{display:inline-block;font-size:11px;letter-spacing:.06em;color:var(--bg);background:var(--amber);border-radius:3px;padding:1px 6px;margin-left:8px;font-weight:600}
+tr.repeat td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
+tr.repeat td b{color:var(--amber)}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--ink);cursor:pointer}
+.toggle input{accent-color:var(--amber);width:16px;height:16px}
+
+/* ---- routes map ---- */
+.rmap svg{cursor:default}
+.rmap path[data-route]{cursor:pointer;transition:opacity .2s}
+.rmap.sel path[data-route]{opacity:.12 !important}
+.rmap.sel path[data-route].on{opacity:1 !important;stroke:var(--amber) !important}
+.mapbar{position:absolute;right:12px;top:12px;display:flex;gap:8px;align-items:center}
+.mapbar .lbl{font-family:var(--mono);font-size:12px;color:var(--ink);background:#081120cc;border:1px solid var(--line);border-radius:4px;padding:6px 10px}
+button.reset{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--bg);background:var(--amber);border:0;border-radius:4px;padding:7px 12px;cursor:pointer}
+button.reset:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+tr[data-route]{cursor:pointer}
+tr[data-route].on{background:#1d3358}
+tr[data-route].on td b{color:var(--amber)}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body style="margin:0">
+<nav class="nav" aria-label="Pages"><div class="navin"><a class="brand" href="./">Janco's <span>Logbook</span></a><div class="links"><a href="./">Summary</a><a href="flights.html">Flights</a><a href="airports.html">Airports</a><a href="routes.html">Routes</a><a href="aircraft.html" aria-current="page">Aircraft</a><a href="registrations.html">Registrations</a><a href="airlines.html">Airlines</a></div></div></nav>
+<div class="wrap">
+<header class="pagehead"><div class="eyebrow">All aircraft types</div><h1>Aircraft</h1><p>Every aircraft type you have flown, as written in your log. Longest is the longest single flight on that type.</p></header><div class="board four"><div class="tile"><span class="n">43</span><span class="l">Types</span><span class="s">in 28 families</span></div><div class="tile"><span class="n">83</span><span class="l">Most flown</span><span class="s">Boeing 737-800</span></div><div class="tile"><span class="n">344,043</span><span class="l">Most km on one type</span><span class="s">Boeing 777-300</span></div><div class="tile"><span class="n">E195-E2</span><span class="l">Newest type</span><span class="s">Embraer E195-E2 · 2026-11-11</span></div></div><section class="full"><div class="tools"><label for="q-tt">Filter</label><input id="q-tt" data-filter="tt" type="search" placeholder="Type an aircraft, family or airline" autocomplete="off"><span class="count" data-count-for="tt" data-unit="types">43 types</span></div><div class="tbl list"><table id="tt" class="sortable"><thead><tr><th>Type</th><th>Family</th><th class="num" data-k="n" aria-sort="descending">Flights</th><th class="num" data-k="n">Total km</th><th class="num" data-k="n">Avg km</th><th>Airlines</th><th class="num" data-k="n">Registrations</th><th data-k="n">Longest</th><th>First</th><th>Last</th></tr></thead><tbody><tr><td><b>Boeing 737-800</b></td><td>Boeing 737</td><td class="num" data-s="83">83</td><td class="num" data-s="110315">110,315</td><td class="num" data-s="1329">1,329</td><td><abbr title="Ryanair, Transavia, KLM, Nok Air, Air China, Xiamen Airlines, Malaysia Airlines, Turkish Airlines, Sterling, Korean Air, China United, Norwegian, China Southern, Garuda Indonesia">Ryanair, Transavia, KLM +11</abbr></td><td class="num" data-s="76">76</td><td data-s="3246">KUL–TPE <span class="muted">3,246 km</span></td><td data-s="20001023">2000-10-23</td><td data-s="20261113">2026-11-13</td></tr><tr><td><b>Airbus A320</b></td><td>A320 family</td><td class="num" data-s="72">72</td><td class="num" data-s="62412">62,412</td><td class="num" data-s="867">867</td><td><abbr title="Vueling, easyJet, Wizz Air, Clickair, Thai AirAsia, British Airways, Lufthansa, Cebu Pacific, bmi, AirAsia, Air France, China Eastern, Chongqing Airlines, Peach, SAS, TAME, Iberia, Qatar Airways, Thai Smile, Capital Airlines, Citilink, Batik Air, Eurowings, Philippines AirAsia, Bangkok Airways, Brussels Airlines, Swiss, VietJet Air">Vueling, easyJet, Wizz Air +25</abbr></td><td class="num" data-s="68">68</td><td data-s="3132">MLE–KUL <span class="muted">3,132 km</span></td><td data-s="20020714">2002-07-14</td><td data-s="20260226">2026-02-26</td></tr><tr><td><b>Boeing 777-300</b></td><td>Boeing 777</td><td class="num" data-s="59">59</td><td class="num" data-s="344043">344,043</td><td class="num" data-s="5831">5,831</td><td><abbr title="Qatar Airways, Emirates, KLM, Turkish Airlines, Kuwait Airways, Etihad, EVA Air, Cathay Pacific, China Airlines">Qatar Airways, Emirates, KLM +6</abbr></td><td class="num" data-s="44">44</td><td data-s="10514">SIN–AMS <span class="muted">10,514 km</span></td><td data-s="20090817">2009-08-17</td><td data-s="20250422">2025-04-22</td></tr><tr><td><b>Airbus A319</b></td><td>A320 family</td><td class="num" data-s="37">37</td><td class="num" data-s="25825">25,825</td><td class="num" data-s="698">698</td><td><abbr title="easyJet, Meridiana, bmi, Air India, TAP Air Portugal, Air France, Eurowings, British Airways, Lufthansa">easyJet, Meridiana, bmi +6</abbr></td><td class="num" data-s="33">33</td><td data-s="1884">AMS–AGP <span class="muted">1,884 km</span></td><td data-s="20051107">2005-11-07</td><td data-s="20211010">2021-10-10</td></tr><tr><td><b>Boeing 737-700</b></td><td>Boeing 737</td><td class="num" data-s="29">29</td><td class="num" data-s="28638">28,638</td><td class="num" data-s="988">988</td><td><abbr title="SkyEurope, Transavia, easyJet, Sterling, Air China, China Eastern, KLM">SkyEurope, Transavia, easyJet +4</abbr></td><td class="num" data-s="23">23</td><td data-s="2169">SAW–EIN <span class="muted">2,169 km</span></td><td data-s="20030730">2003-07-30</td><td data-s="20150830">2015-08-30</td></tr><tr><td><b>Airbus A330-200</b></td><td>Airbus A330</td><td class="num" data-s="17">17</td><td class="num" data-s="73715">73,715</td><td class="num" data-s="4336">4,336</td><td><abbr title="Emirates, Qatar Airways, Etihad, Turkish Airlines, China Southern, KLM">Emirates, Qatar Airways, Etihad +3</abbr></td><td class="num" data-s="17">17</td><td data-s="6207">AMS–IAD <span class="muted">6,207 km</span></td><td data-s="20090430">2009-04-30</td><td data-s="20160912">2016-09-12</td></tr><tr><td><b>Airbus A321</b></td><td>A320 family</td><td class="num" data-s="16">16</td><td class="num" data-s="20323">20,323</td><td class="num" data-s="1270">1,270</td><td><abbr title="Turkish Airlines, Air France, Air China, bmi, China Southern, Vietnam Airlines, WOW air, British Airways, Vueling, VietJet Air">Turkish Airlines, Air France, Air China +7</abbr></td><td class="num" data-s="16">16</td><td data-s="2731">BKK–HGH <span class="muted">2,731 km</span></td><td data-s="20020727">2002-07-27</td><td data-s="20250418">2025-04-18</td></tr><tr><td><b>Airbus A380-800</b></td><td>Airbus A380</td><td class="num" data-s="16">16</td><td class="num" data-s="96440">96,440</td><td class="num" data-s="6028">6,028</td><td><abbr title="Emirates, Air France, Qatar Airways, Malaysia Airlines, British Airways">Emirates, Air France, Qatar Airways +2</abbr></td><td class="num" data-s="16">16</td><td data-s="10605">KUL–LHR <span class="muted">10,605 km</span></td><td data-s="20090814">2009-08-14</td><td data-s="20200301">2020-03-01</td></tr><tr><td><b>Airbus A330-300</b></td><td>Airbus A330</td><td class="num" data-s="15">15</td><td class="num" data-s="63767">63,767</td><td class="num" data-s="4251">4,251</td><td><abbr title="Turkish Airlines, Air Berlin, AirAsia X, Malaysia Airlines, China Eastern, Air China, Delta, Cathay Pacific, China Airlines, Cebu Pacific, Thai Airways">Turkish Airlines, Air Berlin, AirAsia X +8</abbr></td><td class="num" data-s="12">12</td><td data-s="8996">NRT–ISL <span class="muted">8,996 km</span></td><td data-s="20050620">2005-06-20</td><td data-s="20181019">2018-10-19</td></tr><tr><td><b>Boeing 777-200</b></td><td>Boeing 777</td><td class="num" data-s="15">15</td><td class="num" data-s="105583">105,583</td><td class="num" data-s="7039">7,039</td><td><abbr title="KLM, Malaysia Airlines, China Southern, Emirates, Air France, Thai Airways, Qatar Airways, British Airways">KLM, Malaysia Airlines, China Southern +5</abbr></td><td class="num" data-s="14">14</td><td data-s="10237">AMS–KUL <span class="muted">10,237 km</span></td><td data-s="20050705">2005-07-05</td><td data-s="20190425">2019-04-25</td></tr><tr><td><b>Boeing 737-300</b></td><td>Boeing 737</td><td class="num" data-s="11">11</td><td class="num" data-s="5162">5,162</td><td class="num" data-s="469">469</td><td><abbr title="Jet2, easyJet, Air France, Norwegian">Jet2, easyJet, Air France +1</abbr></td><td class="num" data-s="8">8</td><td data-s="959">OSL–AMS <span class="muted">959 km</span></td><td data-s="20010721">2001-07-21</td><td data-s="20120511">2012-05-11</td></tr><tr><td><b>Airbus A350-900</b></td><td>Airbus A350</td><td class="num" data-s="10">10</td><td class="num" data-s="65174">65,174</td><td class="num" data-s="6517">6,517</td><td>Qatar Airways, China Airlines, Turkish Airlines</td><td class="num" data-s="9">9</td><td data-s="9443">AMS–TPE <span class="muted">9,443 km</span></td><td data-s="20150415">2015-04-15</td><td data-s="20241124">2024-11-24</td></tr><tr><td><b>Boeing 747-400</b></td><td>Boeing 747</td><td class="num" data-s="9">9</td><td class="num" data-s="42354">42,354</td><td class="num" data-s="4706">4,706</td><td><abbr title="KLM, Thai Airways, Korean Air, China Airlines">KLM, Thai Airways, Korean Air +1</abbr></td><td class="num" data-s="7">7</td><td data-s="10237">AMS–KUL <span class="muted">10,237 km</span></td><td data-s="20050618">2005-06-18</td><td data-s="20150426">2015-04-26</td></tr><tr><td><b>Boeing 787-8</b></td><td>Boeing 787</td><td class="num" data-s="9">9</td><td class="num" data-s="38964">38,964</td><td class="num" data-s="4329">4,329</td><td>Qatar Airways, Thai Airways</td><td class="num" data-s="9">9</td><td data-s="6893">CGK–DOH <span class="muted">6,893 km</span></td><td data-s="20150618">2015-06-18</td><td data-s="20170729">2017-07-29</td></tr><tr><td><b>Embraer E190</b></td><td>Embraer E190</td><td class="num" data-s="9">9</td><td class="num" data-s="4547">4,547</td><td class="num" data-s="505">505</td><td>KLM, Lufthansa</td><td class="num" data-s="9">9</td><td data-s="1061">FRA–TSR <span class="muted">1,061 km</span></td><td data-s="20130225">2013-02-25</td><td data-s="20210911">2021-09-11</td></tr><tr><td><b>Fokker 70</b></td><td>Fokker 70</td><td class="num" data-s="7">7</td><td class="num" data-s="3053">3,053</td><td class="num" data-s="436">436</td><td>KLM</td><td class="num" data-s="7">7</td><td data-s="462">AMS–LBA <span class="muted">462 km</span></td><td data-s="20111022">2011-10-22</td><td data-s="20150929">2015-09-29</td></tr><tr><td><b>Airbus A320neo</b></td><td>A320 family</td><td class="num" data-s="6">6</td><td class="num" data-s="11787">11,787</td><td class="num" data-s="1964">1,964</td><td><abbr title="Lufthansa, AirAsia, Thai AirAsia, Vueling, easyJet">Lufthansa, AirAsia, Thai AirAsia +2</abbr></td><td class="num" data-s="6">6</td><td data-s="3224">AMS–TFS <span class="muted">3,224 km</span></td><td data-s="20170724">2017-07-24</td><td data-s="20230219">2023-02-19</td></tr><tr><td><b>Bombardier CRJ-900</b></td><td>Bombardier CRJ-900</td><td class="num" data-s="6">6</td><td class="num" data-s="3431">3,431</td><td class="num" data-s="572">572</td><td>Lufthansa, SAS</td><td class="num" data-s="6">6</td><td data-s="776">TSR–MUC <span class="muted">776 km</span></td><td data-s="20110104">2011-01-04</td><td data-s="20220116">2022-01-16</td></tr><tr><td><b>Airbus A340-300</b></td><td>Airbus A340</td><td class="num" data-s="5">5</td><td class="num" data-s="31675">31,675</td><td class="num" data-s="6335">6,335</td><td>Emirates, China Airlines, China Eastern</td><td class="num" data-s="4">4</td><td data-s="9443">AMS–TPE <span class="muted">9,443 km</span></td><td data-s="20090501">2009-05-01</td><td data-s="20161214">2016-12-14</td></tr><tr><td><b>Avro RJ85</b></td><td>Avro RJ85</td><td class="num" data-s="4">4</td><td class="num" data-s="2121">2,121</td><td class="num" data-s="530">530</td><td>Air France, Lufthansa, CityJet</td><td class="num" data-s="4">4</td><td data-s="664">AMS–MUC <span class="muted">664 km</span></td><td data-s="20110421">2011-04-21</td><td data-s="20130909">2013-09-09</td></tr><tr><td><b>Avro RJ100</b></td><td>Avro RJ100</td><td class="num" data-s="3">3</td><td class="num" data-s="1682">1,682</td><td class="num" data-s="561">561</td><td>Swiss</td><td class="num" data-s="3">3</td><td data-s="561">AMS–BSL <span class="muted">561 km</span></td><td data-s="20091010">2009-10-10</td><td data-s="20100508">2010-05-08</td></tr><tr><td><b>Boeing 767-300</b></td><td>Boeing 767</td><td class="num" data-s="3">3</td><td class="num" data-s="6609">6,609</td><td class="num" data-s="2203">2,203</td><td>KLM, Delta, British Airways</td><td class="num" data-s="3">3</td><td data-s="5868">EWR–AMS <span class="muted">5,868 km</span></td><td data-s="20001020">2000-10-20</td><td data-s="20180228">2018-02-28</td></tr><tr><td><b>Boeing 737 MAX 8</b></td><td>Boeing 737</td><td class="num" data-s="2">2</td><td class="num" data-s="5108">5,108</td><td class="num" data-s="2554">2,554</td><td>TUI fly, Ryanair</td><td class="num" data-s="2">2</td><td data-s="3224">TFS–AMS <span class="muted">3,224 km</span></td><td data-s="20230226">2023-02-26</td><td data-s="20260218">2026-02-18</td></tr><tr><td><b>Boeing 737-500</b></td><td>Boeing 737</td><td class="num" data-s="2">2</td><td class="num" data-s="1267">1,267</td><td class="num" data-s="634">634</td><td>Sterling</td><td class="num" data-s="2">2</td><td data-s="633">AMS–CPH <span class="muted">633 km</span></td><td data-s="20071026">2007-10-26</td><td data-s="20071029">2007-10-29</td></tr><tr><td><b>Boeing 737-600</b></td><td>Boeing 737</td><td class="num" data-s="2">2</td><td class="num" data-s="2294">2,294</td><td class="num" data-s="1147">1,147</td><td>SAS</td><td class="num" data-s="2">2</td><td data-s="1152">AMS–ARN <span class="muted">1,152 km</span></td><td data-s="20110221">2011-02-21</td><td data-s="20170317">2017-03-17</td></tr><tr><td><b>Boeing 737-900</b></td><td>Boeing 737</td><td class="num" data-s="2">2</td><td class="num" data-s="3710">3,710</td><td class="num" data-s="1855">1,855</td><td>KLM</td><td class="num" data-s="2">2</td><td data-s="3312">AMS–TLV <span class="muted">3,312 km</span></td><td data-s="20150902">2015-09-02</td><td data-s="20170310">2017-03-10</td></tr><tr><td><b>Boeing 747-300</b></td><td>Boeing 747</td><td class="num" data-s="2">2</td><td class="num" data-s="11979">11,979</td><td class="num" data-s="5990">5,990</td><td>Martinair</td><td class="num" data-s="1">1</td><td data-s="5990">AMS–YYZ <span class="muted">5,990 km</span></td><td data-s="20000511">2000-05-11</td><td data-s="20000518">2000-05-18</td></tr><tr><td><b>Bombardier CRJ-700</b></td><td>Bombardier CRJ-700</td><td class="num" data-s="2">2</td><td class="num" data-s="1064">1,064</td><td class="num" data-s="532">532</td><td>Lufthansa, Delta</td><td class="num" data-s="2">2</td><td data-s="783">DTW–EWR <span class="muted">783 km</span></td><td data-s="20110101">2011-01-01</td><td data-s="20120910">2012-09-10</td></tr><tr><td><b>Dash 8-400</b></td><td>Dash 8-400</td><td class="num" data-s="2">2</td><td class="num" data-s="770">770</td><td class="num" data-s="385">385</td><td>Lufthansa, Flybe</td><td class="num" data-s="2">2</td><td data-s="442">AMS–BHX <span class="muted">442 km</span></td><td data-s="20110104">2011-01-04</td><td data-s="20160311">2016-03-11</td></tr><tr><td><b>Embraer E175</b></td><td>Embraer E175</td><td class="num" data-s="2">2</td><td class="num" data-s="1869">1,869</td><td class="num" data-s="934">934</td><td>Flybe, KLM</td><td class="num" data-s="2">2</td><td data-s="1427">PMI–AMS <span class="muted">1,427 km</span></td><td data-s="20160313">2016-03-13</td><td data-s="20220403">2022-04-03</td></tr><tr><td><b>ATR 42-500</b></td><td>ATR 42-500</td><td class="num" data-s="1">1</td><td class="num" data-s="278">278</td><td class="num" data-s="278">278</td><td>Air France</td><td class="num" data-s="1">1</td><td data-s="278">LYS–BSL <span class="muted">278 km</span></td><td data-s="20110218">2011-02-18</td><td data-s="20110218">2011-02-18</td></tr><tr><td><b>ATR 72-500</b></td><td>ATR 72-500</td><td class="num" data-s="1">1</td><td class="num" data-s="279">279</td><td class="num" data-s="279">279</td><td>Firefly</td><td class="num" data-s="1">1</td><td data-s="279">SZB–PEN <span class="muted">279 km</span></td><td data-s="20180206">2018-02-06</td><td data-s="20180206">2018-02-06</td></tr><tr><td><b>Airbus A220</b></td><td>Airbus A220</td><td class="num" data-s="1">1</td><td class="num" data-s="996">996</td><td class="num" data-s="996">996</td><td>Swiss</td><td class="num" data-s="1">1</td><td data-s="996">ZRH–PMI <span class="muted">996 km</span></td><td data-s="20220331">2022-03-31</td><td data-s="20220331">2022-03-31</td></tr><tr><td><b>Airbus A318</b></td><td>A320 family</td><td class="num" data-s="1">1</td><td class="num" data-s="732">732</td><td class="num" data-s="732">732</td><td>Air France</td><td class="num" data-s="1">1</td><td data-s="732">AMS–LYS <span class="muted">732 km</span></td><td data-s="20110218">2011-02-18</td><td data-s="20110218">2011-02-18</td></tr><tr><td><b>Airbus A340-500</b></td><td>Airbus A340</td><td class="num" data-s="1">1</td><td class="num" data-s="5845">5,845</td><td class="num" data-s="5845">5,845</td><td>Emirates</td><td class="num" data-s="1">1</td><td data-s="5845">PEK–DXB <span class="muted">5,845 km</span></td><td data-s="20110203">2011-02-03</td><td data-s="20110203">2011-02-03</td></tr><tr><td><b>Boeing 757-200</b></td><td>Boeing 757</td><td class="num" data-s="1">1</td><td class="num" data-s="1150">1,150</td><td class="num" data-s="1150">1,150</td><td>Shanghai Airlines</td><td class="num" data-s="1">1</td><td data-s="1150">PEK–HGH <span class="muted">1,150 km</span></td><td data-s="20100615">2010-06-15</td><td data-s="20100615">2010-06-15</td></tr><tr><td><b>Boeing 787-9</b></td><td>Boeing 787</td><td class="num" data-s="1">1</td><td class="num" data-s="6685">6,685</td><td class="num" data-s="6685">6,685</td><td>KLM</td><td class="num" data-s="1">1</td><td data-s="6685">MSP–AMS <span class="muted">6,685 km</span></td><td data-s="20181230">2018-12-30</td><td data-s="20181230">2018-12-30</td></tr><tr><td><b>Bombardier CRJ-400</b></td><td>Bombardier CRJ-400</td><td class="num" data-s="1">1</td><td class="num" data-s="366">366</td><td class="num" data-s="366">366</td><td>Delta</td><td class="num" data-s="1">1</td><td data-s="366">IAD–JFK <span class="muted">366 km</span></td><td data-s="20130120">2013-01-20</td><td data-s="20130120">2013-01-20</td></tr><tr><td><b>Dash 7</b></td><td>Dash 7</td><td class="num" data-s="1">1</td><td class="num" data-s="292">292</td><td class="num" data-s="292">292</td><td>Berjaya Air</td><td class="num" data-s="1">1</td><td data-s="292">TOD–SZB <span class="muted">292 km</span></td><td data-s="20100804">2010-08-04</td><td data-s="20100804">2010-08-04</td></tr><tr><td><b>Dornier 228</b></td><td>Dornier 228</td><td class="num" data-s="1">1</td><td class="num" data-s="38">38</td><td class="num" data-s="38">38</td><td>Daily Air</td><td class="num" data-s="1">1</td><td data-s="38">TTT–GNI <span class="muted">38 km</span></td><td data-s="20130704">2013-07-04</td><td data-s="20130704">2013-07-04</td></tr><tr><td><b>Embraer E170</b></td><td>Embraer E170</td><td class="num" data-s="1">1</td><td class="num" data-s="401">401</td><td class="num" data-s="401">401</td><td>Air France</td><td class="num" data-s="1">1</td><td data-s="401">BSL–CDG <span class="muted">401 km</span></td><td data-s="20110425">2011-04-25</td><td data-s="20110425">2011-04-25</td></tr><tr><td><b>Embraer E195</b></td><td>Embraer E195</td><td class="num" data-s="1">1</td><td class="num" data-s="664">664</td><td class="num" data-s="664">664</td><td>Air Dolomiti</td><td class="num" data-s="1">1</td><td data-s="664">MUC–AMS <span class="muted">664 km</span></td><td data-s="20210914">2021-09-14</td><td data-s="20210914">2021-09-14</td></tr><tr><td><b>Embraer E195-E2</b></td><td>Embraer E195-E2</td><td class="num" data-s="1">1</td><td class="num" data-s="633">633</td><td class="num" data-s="633">633</td><td>KLM</td><td class="num" data-s="1">1</td><td data-s="633">AMS–CPH <span class="muted">633 km</span></td><td data-s="20261111">2026-11-11</td><td data-s="20261111">2026-11-11</td></tr></tbody></table></div></section>
+  <footer>Distances are great-circle distances between airports. Statistics count flights up to 1 Dec 2026; later flights are shown as planned.</footer>
+</div>
+<script>
+(function(){
+  // Filter boxes: <input data-filter="tableId">, count in [data-count-for="tableId"]
+  document.querySelectorAll('input[data-filter]').forEach(function(q){
+    var t=document.getElementById(q.dataset.filter), rows=[].slice.call(t.tBodies[0].rows);
+    var cnt=document.querySelector('[data-count-for="'+q.dataset.filter+'"]'), unit=cnt?cnt.dataset.unit:'rows';
+    var only=document.querySelector('input[data-only-for="'+q.dataset.filter+'"]');
+    function run(){
+      var v=q.value.trim().toLowerCase(), n=0, o=only&&only.checked;
+      rows.forEach(function(r){
+        var hit=(!v||r.textContent.toLowerCase().indexOf(v)>-1||[].some.call(r.querySelectorAll('abbr'),function(a){return a.title.toLowerCase().indexOf(v)>-1;}))&&(!o||r.classList.contains('repeat'));
+        r.hidden=!hit; if(hit)n++;
+      });
+      if(cnt)cnt.textContent=n+' '+unit;
+    }
+    q.addEventListener('input',run); if(only)only.addEventListener('change',run);
+  });
+  // Sortable tables
+  document.querySelectorAll('table.sortable').forEach(function(t){
+    [].forEach.call(t.tHead.rows[0].cells,function(th,i){
+      th.tabIndex=0;
+      function sort(){
+        var asc=th.getAttribute('aria-sort')==='descending'||(!th.hasAttribute('aria-sort')&&th.dataset.k!=='n');
+        [].forEach.call(t.tHead.rows[0].cells,function(h){h.removeAttribute('aria-sort');});
+        th.setAttribute('aria-sort',asc?'ascending':'descending');
+        var num=th.dataset.k==='n', tb=t.tBodies[0];
+        function key(r){var c=r.cells[i];return c.dataset.s!==undefined?c.dataset.s:c.textContent.trim();}
+        [].slice.call(tb.rows).sort(function(a,b){var x=key(a),y=key(b);var c=num?(+x)-(+y):x.localeCompare(y,undefined,{numeric:true});return asc?c:-c;}).forEach(function(r){tb.appendChild(r);});
+      }
+      th.addEventListener('click',sort);
+      th.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();sort();}});
+    });
+  });
+  // Routes map: click a route (map or table) to zoom to it
+  var m=document.querySelector('.rmap');
+  if(m){
+    var svg=m.querySelector('svg'), W=1120, H=520, cur=[0,0,W,H], anim=0;
+    var BB=JSON.parse(document.getElementById('bbox').textContent);
+    var lbl=m.querySelector('.lbl'), btn=m.querySelector('.reset'), bar=m.querySelector('.mapbar');
+    var circles=[].slice.call(svg.querySelectorAll('circle')), texts=[].slice.call(svg.querySelectorAll('text'));
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function apply(v){
+      svg.setAttribute('viewBox',v.map(function(x){return x.toFixed(1);}).join(' '));
+      var k=v[2]/W;
+      circles.forEach(function(c){c.setAttribute('r',(c.dataset.r*Math.max(k,.12)).toFixed(2));});
+      texts.forEach(function(t){t.setAttribute('font-size',(13*k).toFixed(2));t.setAttribute('x',(+t.dataset.x+t.dataset.dx*k).toFixed(1));t.setAttribute('y',(+t.dataset.y+t.dataset.dy*k).toFixed(1));});
+    }
+    function go(to){
+      cancelAnimationFrame(anim); var from=cur.slice(), t0=performance.now(), d=reduce?1:650;
+      function step(now){var p=Math.min(1,(now-t0)/d), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+        cur=from.map(function(f,i){return f+(to[i]-f)*e;}); apply(cur); if(p<1)anim=requestAnimationFrame(step);}
+      anim=requestAnimationFrame(step);
+    }
+    function fit(b){
+      var w=Math.max(b[2]-b[0],40), h=Math.max(b[3]-b[1],40), cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2;
+      w*=1.5; h*=1.5; if(w/h>W/H)h=w*H/W; else w=h*W/H;
+      return [cx-w/2,cy-h/2,w,h];
+    }
+    function select(id,scroll){
+      [].forEach.call(document.querySelectorAll('[data-route].on'),function(e){e.classList.remove('on');});
+      if(!id){m.classList.remove('sel'); bar.hidden=true; go([0,0,W,H]); return;}
+      m.classList.add('sel'); bar.hidden=false;
+      var p=svg.querySelector('path[data-route="'+id+'"]'); p.classList.add('on'); p.parentNode.appendChild(p);
+      var row=document.querySelector('tr[data-route="'+id+'"]'); if(row){row.classList.add('on'); if(scroll)row.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});}
+      lbl.textContent=row?row.dataset.label:id;
+      go(fit(BB[id]));
+    }
+    svg.addEventListener('click',function(e){var p=e.target.closest('path[data-route]'); if(p)select(p.dataset.route,true);});
+    document.querySelectorAll('tr[data-route]').forEach(function(r){
+      r.tabIndex=0;
+      r.addEventListener('click',function(){select(r.dataset.route,false); m.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});});
+      r.addEventListener('keydown',function(e){if(e.key==='Enter'){select(r.dataset.route,false);}});
+    });
+    btn.addEventListener('click',function(){select(null);});
+  }
+})();
+</script>
+
+</body>
+</html>
