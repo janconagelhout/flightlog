@@ -144,6 +144,10 @@ first_class = [f for f in past if f['class'] == 'F']
 top_reg, top_reg_n = regs.most_common(1)[0]
 top_reg_flights = [f for f in past if f['registration'] == top_reg]
 home, home_n = visits.most_common(1)[0]
+_bycity = collections.Counter(city(c) for c in codes)
+def place(c):
+    # City name; adds the airport name when more than one airport in that city appears in the log
+    return f'{city(c)} ({AIRPORT_NAME.get(c, A[c]["name"])})' if _bycity[city(c)] > 1 else city(c)
 fl_codes = {c for f in flown for c in (f['dept'], f['arr'])}
 new_codes = len(set(codes) - fl_codes)
 new_cc = len(countries - {A[c]['country'] for c in fl_codes})
@@ -231,7 +235,7 @@ def pagehead(eyebrow, title, intro):
     return f'<header class="pagehead"><div class="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{intro}{legend}</p></header>'
 
 
-def ap(c): return f'<abbr title="{esc(city(c))}, {esc(COUNTRY.get(A[c]["country"], A[c]["country"]))}">{c}</abbr>'
+def ap(c): return f'<abbr title="{esc(place(c))}, {esc(COUNTRY.get(A[c]["country"], A[c]["country"]))}">{c}</abbr>'
 def dcell(d): return f'<td data-s="{d}"{" class=\"fd\" title=\"planned\"" if d > TODAY else ""}>{ymd(d)}</td>'
 def ncell(v, txt=None): return f'<td class="num" data-s="{v}">{txt if txt is not None else fmt(v)}</td>'
 def ccell(fl): p = npl(fl); return f'<td class="num" data-s="{len(fl)}">{pill(p, True)}{len(fl)}</td>'
@@ -280,7 +284,7 @@ def years_svg():
 
 
 def strip(f, label):
-    extra = f' · {esc(city(f["dept"]))} to {esc(city(f["arr"]))}' if f['km'] < 300 else ''
+    extra = f' · {esc(place(f["dept"]))} to {esc(place(f["arr"]))}' if f['km'] < 300 else ''
     seat = f' · seat {esc(f["seat"])}' if f['seat'] else ''
     return (f'<div class="strip"><span class="code">{f["dept"]}</span><span class="mid"><b>{fmt(round(f["km"]))} km</b>'
             f'{esc(f["flight"])} · {esc(type_name(f["aircraft"]))}</span><span class="code">{f["arr"]}</span>'
@@ -329,8 +333,8 @@ summary = f'''
     </section>
     <section>
       <h2>Home <span>base</span></h2>
-      <div class="bars">{bars([(f"{c} {city(c)}", n, PV[c]) for c, n in visits.most_common(7)])}</div>
-      <p class="note">{esc(city(home))} features in {home_n} flights, {home_share}. The most-flown route is {top_route[0]} ⇄ {top_route[1]} ({top_route_n} times).</p>
+      <div class="bars">{bars([(f"{c} {place(c)}", n, PV[c]) for c, n in visits.most_common(7)])}</div>
+      <p class="note">{esc(place(home))} features in {home_n} flights, {home_share}. The most-flown route is {top_route[0]} ⇄ {top_route[1]} ({top_route_n} times).</p>
     </section>
     <section>
       <h2>The <span>extremes</span></h2>
@@ -382,10 +386,10 @@ bycity = collections.Counter(city(c) for c in codes)
 arows = []
 for c in sorted(codes, key=lambda c: (first_visit[c], c)):
     nm = AIRPORT_NAME.get(c, A[c]['name']) if bycity[city(c)] > 1 else ''
-    place = esc(city(c)) + (f' <span class="apn">({esc(nm)})</span>' if nm else '')
+    plc = esc(city(c)) + (f' <span class="apn">({esc(nm)})</span>' if nm else '')
     cc = A[c]['country']
     afl = [f for f in rows if c in (f['dept'], f['arr'])]
-    arows.append(f'<tr{rcls(afl)}><td><b>{c}</b></td><td>{place}</td><td><abbr title="{esc(COUNTRY.get(cc, cc))}">{cc}</abbr></td>'
+    arows.append(f'<tr{rcls(afl)}><td><b>{c}</b></td><td>{plc}</td><td><abbr title="{esc(COUNTRY.get(cc, cc))}">{cc}</abbr></td>'
                  f'{dcell(first_visit[c])}{ncell(dep[c])}{ncell(arr[c])}{ccell(afl)}</tr>')
 newest_ap = max(codes, key=lambda c: (first_visit[c], c))
 cty = lambda c: A[c]['country']
@@ -397,17 +401,16 @@ for cc in sorted(countries, key=lambda k: (min(first_visit[c] for c in codes if 
     p = sum(1 for f, _ in legs if f['pl'])
     dom = [f for f in rows if cty(f['dept']) == cc and cty(f['arr']) == cc]
     dates = sorted(f['date'] for f, _ in legs)
-    cities = list(dict.fromkeys(city(c) for c in aps))
     cls_ = ' class="fut"' if p == tot else (' class="part"' if p else '')
-    crow.append(f'<tr{cls_}><td><b>{esc(COUNTRY.get(cc, cc))}</b></td><td>{cc}</td><td data-s="{len(aps)}"><span class="cnt">{len(aps)}</span>{tip(aps, 4)}</td>'
-                f'<td>{tip(cities, 3)}</td>{ncell(d)}{ncell(a)}<td class="num" data-s="{tot}">{pill(p, True)}{tot}</td>'
+    crow.append(f'<tr{cls_}><td><b>{esc(COUNTRY.get(cc, cc))}</b></td><td>{cc}</td><td class="wr" data-s="{len(aps)}"><span class="cnt">{len(aps)}</span>{", ".join(ap(c) for c in aps)}</td>'
+                f'{ncell(d)}{ncell(a)}<td class="num" data-s="{tot}">{pill(p, True)}{tot}</td>'
                 f'{ncell(len(dom), pill(npl(dom), True) + str(len(dom)) if dom else "—")}{dcell(dates[0])}{dcell(dates[-1])}</tr>')
 airports_page = pagehead('All airports', 'Airports', 'Every airport you have flown from or to, in the order you first visited. '
                          'Switch to countries to group them by country. '
                          'The airport name is added in brackets where you used more than one airport in the same city.') + \
     tiles([(len(codes), 'Airports', '', None), (len(countries), 'Countries', '', None),
-           (home, 'Most visited', f'{esc(city(home))} · {home_n} flights', None),
-           (newest_ap, 'Newest', f'{esc(city(newest_ap))} · {ymd(first_visit[newest_ap])}', None)]) + \
+           (home, 'Most visited', f'{esc(place(home))} · {home_n} flights', None),
+           (newest_ap, 'Newest', f'{esc(place(newest_ap))} · {ymd(first_visit[newest_ap])}', None)]) + \
     '<div class="seg" role="group" aria-label="Group airports by"><button type="button" data-view="v-ap" aria-pressed="true">By airport</button>' \
     '<button type="button" data-view="v-cc" aria-pressed="false">By country</button></div>' + \
     '<div id="v-ap" class="view">' + \
@@ -415,9 +418,9 @@ airports_page = pagehead('All airports', 'Airports', 'Every airport you have flo
                  ('Departed', 'n', ''), ('Arrived', 'n', ''), ('Total', 'n', '')], arows, 'airports',
           'Type a code, city or country', tall=False) + '</div>' + \
     '<div id="v-cc" class="view" hidden>' + \
-    table('tc', [('Country', '', ''), ('Code', '', ''), ('Airports', 'nl', ''), ('Cities', '', ''), ('Departed', 'n', ''),
+    table('tc', [('Country', '', ''), ('Code', '', ''), ('Airports', 'nl', ''), ('Departed', 'n', ''),
                  ('Arrived', 'n', ''), ('Total', 'n', ''), ('Domestic flights', 'n', ''), ('First visit', 's', 'ascending'),
-                 ('Last visit', 's', '')], crow, 'countries', 'Type a country, city or airport code', tall=False) + '</div>'
+                 ('Last visit', 's', '')], crow, 'countries', 'Type a country, airport code or city', tall=False) + '</div>'
 
 # ---------- routes ----------
 by_route = collections.defaultdict(list)
@@ -430,8 +433,8 @@ for r, fl in sorted(by_route.items(), key=lambda x: (-len(x[1]), x[0])):
     dist = round(fl[0]['km'])
     al = [k for k, _ in collections.Counter(airline(f['flight']) for f in fl).most_common()]
     ty = [k for k, _ in collections.Counter(type_name(f['aircraft']) for f in fl).most_common()]
-    label = f'{a} ⇄ {b} · {city(a)} – {city(b)} · {fmt(dist)} km · {len(fl)}×'
-    rrows.append(f'<tr{rcls(fl)} data-route="{r}" data-label="{esc(label)}"><td><b>{a} ⇄ {b}</b> <span class="muted">{esc(city(a))} – {esc(city(b))}</span></td>'
+    label = f'{a} ⇄ {b} · {place(a)} – {place(b)} · {fmt(dist)} km · {len(fl)}×'
+    rrows.append(f'<tr{rcls(fl)} data-route="{r}" data-label="{esc(label)}"><td><b>{a} ⇄ {b}</b> <span class="muted">{esc(place(a))} – {esc(place(b))}</span></td>'
                  f'{ccell(fl)}<td class="num" data-s="{out}">{out} / {back}</td>{ncell(dist)}{ncell(round(sum(f['km'] for f in fl)))}'
                  f'<td>{tip(al)}</td><td>{tip(ty, 2)}</td>{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
 once = sum(1 for fl in by_route.values() if len(fl) == 1)
