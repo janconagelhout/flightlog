@@ -1,0 +1,21 @@
+// Renders the route map as a static SVG. Input: JSON on stdin {routes, airports, labels}. Output: SVG on stdout.
+import {geoNaturalEarth1,geoPath,geoGraticule10} from 'd3-geo';
+import {feature} from 'topojson-client';
+import fs from 'fs';
+const here=new URL('.',import.meta.url).pathname;
+const LAND=JSON.parse(fs.readFileSync(here+'../data/land-110m.json'));
+const D=JSON.parse(fs.readFileSync(0,'utf8'));
+const W=1120,H=520;
+const proj=geoNaturalEarth1().rotate([-30,0]).fitExtent([[20,20],[W-20,H-20]],{type:'MultiPoint',coordinates:[[-95,48],[140,40],[-80,-3],[115,-8],[-15,64]]});
+const path=geoPath(proj).digits(1);
+let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="World map of every route flown">`;
+s+=`<path d="${path(geoGraticule10())}" fill="none" stroke="var(--line)" stroke-width=".5" opacity=".6"/>`;
+s+=`<path d="${path(feature(LAND,LAND.objects.land))}" fill="var(--land)" stroke="var(--coast)" stroke-width=".6"/>`;
+s+=`<g fill="none" stroke-linecap="round">`;
+D.routes.sort((a,b)=>a[4]-b[4]).forEach(r=>{const n=r[4];
+ s+=`<path d="${path({type:'LineString',coordinates:[[r[0],r[1]],[r[2],r[3]]]})}" stroke="var(${n>=5?'--amber':'--sky'})" stroke-width="${Math.min(.8+n*.18,3.2).toFixed(2)}" opacity="${Math.min(.35+n*.08,.95).toFixed(2)}"/>`;});
+s+='</g><g>';
+D.airports.forEach(([lon,lat,c,n])=>{const p=proj([lon,lat]);s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${Math.min(1.6+Math.sqrt(n)*.45,8).toFixed(1)}" fill="var(--ink)" opacity=".9"><title>${c}: ${n} flights</title></circle>`;});
+D.labels.forEach(([c,dx,dy])=>{const a=D.airports.find(x=>x[2]===c);if(!a)return;const p=proj([a[0],a[1]]);
+ s+=`<text x="${(p[0]+dx).toFixed(1)}" y="${(p[1]+dy).toFixed(1)}" fill="var(--amber)" font-family="IBM Plex Mono,monospace" font-size="13" font-weight="500">${c}</text>`;});
+process.stdout.write(s+'</g></svg>');

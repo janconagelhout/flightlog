@@ -1,6 +1,15 @@
 # flightlog
 
-Janco's flight log infographic. Static site served by the Cloudflare Worker `flightlog`.
-Edit `public/index.html`; every push to `main` deploys automatically via Workers Builds.
+Janco's flight log infographic, served by the Cloudflare Worker `flightlog`
+(https://flightlog.janco-nagelhout.workers.dev). Every push to `main` deploys automatically via Workers Builds.
 
-Connected to Cloudflare Workers Builds on 2026-12-01.
+## Update the site
+
+1. Add or edit rows in `data/flights.csv`
+   (columns: date YYYYMMDD, time HHMM local, dept, arr, flight, registration, aircraft, class Y/Y+/C/F, seat, alone `*`).
+2. Rebuild: `pip install airportsdata && (cd build && npm install) && python3 build/build.py`
+   (optional argument: cut-off date YYYYMMDD between flown and planned flights; default today).
+3. Commit `data/flights.csv` and `public/index.html` and push to `main`.
+
+`build/build.py` computes every number on the page; `build/map.mjs` renders the route map;
+`build/style.css` and `build/tables.js` hold the page styling and table sorting/filtering.
