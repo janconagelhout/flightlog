@@ -162,3 +162,6 @@ button.cnt:hover{border-color:var(--amber)}
 button.cnt[aria-expanded="true"]{background:var(--amber);color:var(--bg);border-color:var(--amber)}
 button.cnt:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .aplist .codes{white-space:normal;max-width:360px;word-spacing:.4em}
+.codes.stack:not([hidden]){display:grid;gap:2px;word-spacing:normal}
+#tl td{vertical-align:top}
+.codes.stack span{white-space:nowrap}

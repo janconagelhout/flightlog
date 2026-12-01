@@ -253,6 +253,14 @@ def tip(items, limit=3):
     return f'<abbr title="{esc(", ".join(items))}">{shown} +{len(items) - limit}</abbr>'
 
 
+def expander(items, what, stack=False):
+    # Count button that reveals the list of items
+    sep = '' if stack else ' '
+    body = sep.join(f'<span>{esc(x)}</span>' if stack else x for x in items)
+    return (f'<div class="aplist"><button type="button" class="cnt" aria-expanded="false" title="Show the {what}">{len(items)}</button>'
+            f'<span class="codes{" stack" if stack else ""}" hidden>{body}</span></div>')
+
+
 def table(tid, heads, body_rows, unit, filter_hint, extra_tools='', tall=True):
     th = ''.join(f'<th{" class=\"num\" data-k=\"n\"" if k == "n" else (" data-k=\"n\"" if k == "nl" else "")}{" aria-sort=\"" + s + "\"" if s else ""}>{h}</th>'
                  for h, k, s in heads)
@@ -559,7 +567,7 @@ for name, fl in sorted(by_al.items(), key=lambda x: (-len(x[1]), x[0])):
     ty = [k for k, _ in collections.Counter(type_name(f['aircraft']) for f in fl).most_common()]
     lf = max(fl, key=lambda f: f['km'])
     lrows.append(f'<tr{rcls(fl)}><td><b>{esc(name)}</b></td><td>{esc(code)}</td>{ccell(fl)}{ncell(round(n / N * 1000), f"{n / N:.1%}")}'
-                 f'{ncell(akm)}{ncell(nroutes)}{ncell(naps)}<td data-s="{len(ty)}">{tip(ty, 2)}</td>'
+                 f'{ncell(akm)}{ncell(nroutes)}{ncell(naps)}<td data-s="{len(ty)}">{expander(ty, 'aircraft types', stack=True)}</td>'
                  f'<td data-s="{round(lf["km"])}">{esc(lf["flight"])} {lf["dept"]}–{lf["arr"]}</td>{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
 al_counts = collections.Counter({k: len(v) for k, v in by_al.items()})
 top_al, top_al_n = al_counts.most_common(1)[0]
