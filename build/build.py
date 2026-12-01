@@ -129,6 +129,11 @@ hours = sum(f['km'] / 800 + 0.5 for f in past)
 years = collections.Counter(f['date'][:4] for f in past)
 year_list = [(str(y), years.get(str(y), 0)) for y in range(int(past[0]['date'][:4]), int(past[-1]['date'][:4]) + 1)]
 peak_year, peak_n = max(year_list, key=lambda x: (x[1], x[0]))
+year_km = collections.defaultdict(float); year_km_pl = collections.defaultdict(float)
+for f in rows:
+    year_km[f['date'][:4]] += f['km']
+    if f['pl']: year_km_pl[f['date'][:4]] += f['km']
+peak_km_year = max(year_km, key=lambda y: year_km[y]); peak_km = year_km[peak_km_year]
 routes = collections.Counter(tuple(sorted((f['dept'], f['arr']))) for f in past)
 top_route, top_route_n = routes.most_common(1)[0]
 longest = max(past, key=lambda f: f['km'])
@@ -272,26 +277,48 @@ def table(tid, heads, body_rows, unit, filter_hint, extra_tools='', tall=True):
 
 
 def years_svg():
-    W, H, pl, pb, pt = 520, 200, 26, 22, 14
+    # Mirrored chart: flights per year above the axis, kilometres per year below it
+    W, pl = 520, 44
+    top, up, band, down = 16, 118, 18, 112          # label room, flights area, year band, km area
+    axis = top + up; base = axis + band; H = base + down + 14
     mx = max(50, math.ceil(peak_n / 25) * 25)
+    km_step = 50000
+    kmx = max(km_step, math.ceil(peak_km / km_step) * km_step)
     bw = (W - pl) / len(year_list)
-    s = (f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Flights per year"><defs><pattern id="hatch" width="5" height="5" '
+    mono = 'font-family="IBM Plex Mono,monospace" font-size="10"'
+    s = (f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Flights and kilometres per year"><defs><pattern id="hatch" width="5" height="5" '
          f'patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--bg)"/>'
          f'<line x1="0" y1="0" x2="0" y2="5" stroke="var(--plan)" stroke-width="2"/></pattern></defs>')
-    for t in range(0, mx + 1, 25):
-        y = pt + (H - pb - pt) * (1 - t / mx)
-        s += (f'<line x1="{pl}" x2="{W}" y1="{y:.1f}" y2="{y:.1f}" stroke="var(--line)"/>'
-              f'<text x="{pl - 6}" y="{y + 4:.1f}" text-anchor="end" fill="var(--mute)" font-family="IBM Plex Mono,monospace" font-size="10">{t}</text>')
+    for t in range(25, mx + 1, 25):
+        y = axis - up * t / mx
+        s += (f'<line x1="{pl}" x2="{W}" y1="{y:.1f}" y2="{y:.1f}" stroke="var(--line)" stroke-dasharray="2 3"/>'
+              f'<text x="{pl - 6}" y="{y + 4:.1f}" text-anchor="end" fill="var(--mute)" {mono}>{t}</text>')
+    for t in range(km_step, kmx + 1, km_step):
+        y = base + down * t / kmx
+        s += (f'<line x1="{pl}" x2="{W}" y1="{y:.1f}" y2="{y:.1f}" stroke="var(--line)" stroke-dasharray="2 3"/>'
+              f'<text x="{pl - 6}" y="{y + 4:.1f}" text-anchor="end" fill="var(--mute)" {mono}>{t // 1000}k</text>')
+    s += (f'<line x1="{pl}" x2="{W}" y1="{axis}" y2="{axis}" stroke="var(--line)"/><line x1="{pl}" x2="{W}" y1="{base}" y2="{base}" stroke="var(--line)"/>'
+          f'<text x="{pl - 6}" y="{axis - 2}" text-anchor="end" fill="var(--sky)" {mono}>▲ fl</text>'
+          f'<text x="{pl - 6}" y="{base + 11}" text-anchor="end" fill="var(--amber-dim)" {mono}>▼ km</text>')
     pyears = collections.Counter(f['date'][:4] for f in planned)
     for i, (yr, n) in enumerate(year_list):
-        h = (H - pb - pt) * n / mx; x = pl + i * bw + 1.5; peak = yr == peak_year; cx = x + (bw - 3) / 2
-        p = pyears.get(yr, 0); hp = (H - pb - pt) * p / mx; hf = h - hp
-        s += (f'<rect x="{x:.1f}" y="{H - pb - hf:.1f}" width="{bw - 3:.1f}" height="{hf:.1f}" fill="var({"--amber" if peak else "--sky"})" '
-              f'opacity="{1 if peak else .75}"><title>{yr}: {n}</title></rect>')
-        if p: s += (f'<rect x="{x + .5:.1f}" y="{H - pb - h + .5:.1f}" width="{bw - 4:.1f}" height="{max(hp - 1, 0):.1f}" fill="url(#hatch)" '
-                    f'stroke="var(--plan)" stroke-width="1"><title>{yr}: {n} ({p} planned)</title></rect>')
-        if peak: s += f'<text x="{cx:.1f}" y="{H - pb - h - 5:.1f}" text-anchor="middle" fill="var(--amber)" font-family="IBM Plex Mono,monospace" font-size="10">{n}</text>'
-        if int(yr) % 5 == 0: s += f'<text x="{cx:.1f}" y="{H - 6}" text-anchor="middle" fill="var(--mute)" font-family="IBM Plex Mono,monospace" font-size="10">{yr}</text>'
+        x = pl + i * bw + 1.5; w = bw - 3; cx = x + w / 2
+        # flights (up)
+        h = up * n / mx; p = pyears.get(yr, 0); hp = up * p / mx; hf = h - hp; peak = yr == peak_year
+        s += (f'<rect x="{x:.1f}" y="{axis - hf:.1f}" width="{w:.1f}" height="{hf:.1f}" fill="var(--sky)" opacity="{1 if peak else .7}">'
+              f'<title>{yr}: {n} flights</title></rect>')
+        if p: s += (f'<rect x="{x + .5:.1f}" y="{axis - h + .5:.1f}" width="{w - 1:.1f}" height="{max(hp - 1, 0):.1f}" fill="url(#hatch)" '
+                    f'stroke="var(--plan)" stroke-width="1"><title>{yr}: {n} flights ({p} planned)</title></rect>')
+        if peak: s += f'<text x="{cx:.1f}" y="{axis - h - 4:.1f}" text-anchor="middle" fill="var(--sky)" {mono}>{n}</text>'
+        # kilometres (down)
+        k = year_km.get(yr, 0); kp = year_km_pl.get(yr, 0)
+        hk = down * k / kmx; hkp = down * kp / kmx; hkf = hk - hkp; kpeak = yr == peak_km_year
+        s += (f'<rect x="{x:.1f}" y="{base:.1f}" width="{w:.1f}" height="{hkf:.1f}" fill="var({"--amber" if kpeak else "--amber-dim"})">'
+              f'<title>{yr}: {fmt(round(k))} km</title></rect>')
+        if kp: s += (f'<rect x="{x + .5:.1f}" y="{base + hkf + .5:.1f}" width="{w - 1:.1f}" height="{max(hkp - 1, 0):.1f}" fill="url(#hatch)" '
+                     f'stroke="var(--plan)" stroke-width="1"><title>{yr}: {fmt(round(k))} km ({fmt(round(kp))} km planned)</title></rect>')
+        if kpeak: s += f'<text x="{cx:.1f}" y="{base + hk + 11:.1f}" text-anchor="middle" fill="var(--amber)" {mono}>{round(k / 1000)}k</text>'
+        if int(yr) % 5 == 0: s += f'<text x="{cx:.1f}" y="{axis + 13}" text-anchor="middle" fill="var(--mute)" {mono}>{yr}</text>'
     return s + '</svg>'
 
 
@@ -339,9 +366,9 @@ summary = f'''
           ((f'~{round(hours / 24)}', P), 'Days in the air*', '', None)], four=False)}
   <div class="grid">
     <section class="years">
-      <h2>Flights <span>per year</span></h2>
+      <h2>Flights <span>&amp; km per year</span></h2>
       <div>{years_svg()}</div>
-      <p class="note">{peak_year} was the busiest year, with {peak_n} flights. Covid brought it down to {years.get('2021', 0)} in 2021.</p>
+      <p class="note">Flights point up, kilometres point down. {peak_year} was the busiest year, with {peak_n} flights; {peak_km_year} covered the most distance, {fmt(round(peak_km))} km. Covid brought it down to {years.get('2021', 0)} flights in 2021.</p>
     </section>
     <section>
       <h2>Home <span>base</span></h2>
