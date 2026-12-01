@@ -380,6 +380,7 @@ frows = []
 for f in rows:
     pl = f['date'] > TODAY
     t = f['time']; tm = '—' if not t else t.zfill(4)[:2] + ':' + t.zfill(4)[2:]
+    if 'x' in tm: tm = f'<abbr title="Approximate time, not verified">{tm}</abbr>'
     frows.append(f'<tr{" class=\"planned\"" if pl else ""}><td data-s="{f["date"]}{(t or "").zfill(4)}">{ymd(f["date"])}</td>'
                  f'<td>{tm}</td><td>{esc(f["flight"])}{" <span class=\"pl\">planned</span>" if pl else ""}</td>'
                  f'<td>{ap(f["dept"])}</td><td>{ap(f["arr"])}</td><td>{esc(f["registration"]) or "—"}</td>'
