@@ -153,6 +153,14 @@ td.fd{color:var(--plan);font-style:italic}
 .cnt{display:inline-block;flex:none;min-width:2.4em;padding:0 6px;border:1px solid var(--line);border-radius:3px;text-align:center;color:var(--amber);font-weight:500}
 #tc td{vertical-align:top}
 .ccode{display:inline-block;min-width:2.2em;margin-right:8px;color:var(--mute)}
+
+/* ---- airports map ---- */
+.amap .pin{cursor:pointer;transition:fill-opacity .2s}
+.amap.sel .pin{fill-opacity:.25}
+.amap.sel .pin.on{fill-opacity:1;stroke:var(--ink);stroke-width:2}
+tr[data-ap],tr[data-aps]{cursor:pointer}
+tr[data-ap].on,tr[data-aps].on{background:#1d3358}
+tr[data-ap].on td b,tr[data-aps].on td b{color:var(--amber)}
 </style>
 </head>
 <body style="margin:0">
@@ -201,18 +209,15 @@ td.fd{color:var(--plan);font-style:italic}
       bs.forEach(function(x){var on=x===b;x.setAttribute('aria-pressed',on);document.getElementById(x.dataset.view).hidden=!on;});
     });});
   });
-  // Routes map: click a route (map or table) to zoom to it
-  var m=document.querySelector('.rmap');
-  if(m){
+  // ---- zoomable maps ----
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function zoomer(m){
     var svg=m.querySelector('svg'), W=1120, H=520, cur=[0,0,W,H], anim=0;
-    var BB=JSON.parse(document.getElementById('bbox').textContent);
-    var lbl=m.querySelector('.lbl'), btn=m.querySelector('.reset'), bar=m.querySelector('.mapbar');
     var circles=[].slice.call(svg.querySelectorAll('circle')), texts=[].slice.call(svg.querySelectorAll('text'));
-    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     function apply(v){
       svg.setAttribute('viewBox',v.map(function(x){return x.toFixed(1);}).join(' '));
       var k=v[2]/W;
-      circles.forEach(function(c){c.setAttribute('r',(c.dataset.r*Math.max(k,.12)).toFixed(2));});
+      circles.forEach(function(c){c.setAttribute('r',(c.dataset.r*Math.max(Math.sqrt(k)*.6,.08)*(k>=.99?1/.6:1)).toFixed(2));});
       texts.forEach(function(t){t.setAttribute('font-size',(13*k).toFixed(2));t.setAttribute('x',(+t.dataset.x+t.dataset.dx*k).toFixed(1));t.setAttribute('y',(+t.dataset.y+t.dataset.dy*k).toFixed(1));});
     }
     function go(to){
@@ -221,27 +226,66 @@ td.fd{color:var(--plan);font-style:italic}
         cur=from.map(function(f,i){return f+(to[i]-f)*e;}); apply(cur); if(p<1)anim=requestAnimationFrame(step);}
       anim=requestAnimationFrame(step);
     }
-    function fit(b){
-      var w=Math.max(b[2]-b[0],40), h=Math.max(b[3]-b[1],40), cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2;
+    function fit(b,minSize){
+      var w=Math.max(b[2]-b[0],minSize||40), h=Math.max(b[3]-b[1],minSize||40), cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2;
       w*=1.5; h*=1.5; if(w/h>W/H)h=w*H/W; else w=h*W/H;
       return [cx-w/2,cy-h/2,w,h];
     }
-    function select(id,scroll){
-      [].forEach.call(document.querySelectorAll('[data-route].on'),function(e){e.classList.remove('on');});
-      if(!id){m.classList.remove('sel'); bar.hidden=true; go([0,0,W,H]); return;}
-      m.classList.add('sel'); bar.hidden=false;
-      var p=svg.querySelector('path[data-route="'+id+'"]'); p.classList.add('on'); p.parentNode.appendChild(p);
-      var row=document.querySelector('tr[data-route="'+id+'"]'); if(row){row.classList.add('on'); if(scroll)row.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});}
-      lbl.textContent=row?row.dataset.label:id;
-      go(fit(BB[id]));
-    }
-    svg.addEventListener('click',function(e){var p=e.target.closest('path[data-route]'); if(p)select(p.dataset.route,true);});
-    document.querySelectorAll('tr[data-route]').forEach(function(r){
+    var bar=m.querySelector('.mapbar'), lbl=m.querySelector('.lbl');
+    return {svg:svg, go:go, fit:fit, all:function(){go([0,0,W,H]);},
+            show:function(text){bar.hidden=!text; if(text)lbl.textContent=text; m.classList.toggle('sel',!!text);},
+            reset:m.querySelector('.reset')};
+  }
+  function clearOn(sel){[].forEach.call(document.querySelectorAll(sel),function(e){e.classList.remove('on');});}
+  function bindRows(sel,fn){
+    document.querySelectorAll(sel).forEach(function(r){
       r.tabIndex=0;
-      r.addEventListener('click',function(){select(r.dataset.route,false); m.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});});
-      r.addEventListener('keydown',function(e){if(e.key==='Enter'){select(r.dataset.route,false);}});
+      r.addEventListener('click',function(e){if(e.target.closest('a'))return; fn(r);});
+      r.addEventListener('keydown',function(e){if(e.key==='Enter')fn(r);});
     });
-    btn.addEventListener('click',function(){select(null);});
+  }
+
+  // Routes map: click a route (map or table) to zoom to it
+  var rm=document.querySelector('.rmap');
+  if(rm){
+    var Z=zoomer(rm), BB=JSON.parse(document.getElementById('bbox').textContent);
+    function selectRoute(id,scroll){
+      clearOn('[data-route].on');
+      if(!id){Z.show(null); Z.all(); return;}
+      var p=Z.svg.querySelector('path[data-route="'+id+'"]'); p.classList.add('on'); p.parentNode.appendChild(p);
+      var row=document.querySelector('tr[data-route="'+id+'"]'); if(row){row.classList.add('on'); if(scroll)row.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});}
+      Z.show(row?row.dataset.label:id); Z.go(Z.fit(BB[id]));
+    }
+    Z.svg.addEventListener('click',function(e){var p=e.target.closest('path[data-route]'); if(p)selectRoute(p.dataset.route,true);});
+    bindRows('tr[data-route]',function(r){selectRoute(r.dataset.route,false); rm.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});});
+    Z.reset.addEventListener('click',function(){selectRoute(null);});
+  }
+
+  // Airports map: click a pin or a row (airport or country) to zoom to it
+  var am=document.querySelector('.amap');
+  if(am){
+    var ZA=zoomer(am), POS=JSON.parse(document.getElementById('appos').textContent);
+    function selectAps(codes,text,row,scroll){
+      clearOn('.amap .pin.on, tr[data-ap].on, tr[data-aps].on');
+      if(!codes){ZA.show(null); ZA.all(); return;}
+      var xs=[],ys=[];
+      codes.forEach(function(c){var p=ZA.svg.querySelector('.pin[data-ap="'+c+'"]'); if(p){p.classList.add('on'); p.parentNode.appendChild(p);}
+        if(POS[c]){xs.push(POS[c][0]); ys.push(POS[c][1]);}});
+      if(row){row.classList.add('on'); if(scroll)row.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});}
+      ZA.show(text);
+      ZA.go(ZA.fit([Math.min.apply(0,xs),Math.min.apply(0,ys),Math.max.apply(0,xs),Math.max.apply(0,ys)],60));
+    }
+    ZA.svg.addEventListener('click',function(e){
+      var p=e.target.closest('.pin'); if(!p)return; var c=p.dataset.ap;
+      var cv=document.getElementById('v-cc'), byCountry=cv&&!cv.hidden;
+      var row=byCountry?[].filter.call(document.querySelectorAll('tr[data-aps]'),function(r){return r.dataset.aps.split(' ').indexOf(c)>-1;})[0]
+                       :document.querySelector('tr[data-ap="'+c+'"]');
+      if(byCountry&&row)selectAps(row.dataset.aps.split(' '),row.dataset.label,row,true);
+      else selectAps([c],row?row.dataset.label:c,row,true);
+    });
+    bindRows('tr[data-ap]',function(r){selectAps([r.dataset.ap],r.dataset.label,r,false); am.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});});
+    bindRows('tr[data-aps]',function(r){selectAps(r.dataset.aps.split(' '),r.dataset.label,r,false); am.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});});
+    ZA.reset.addEventListener('click',function(){selectAps(null);});
   }
 })();
 </script>

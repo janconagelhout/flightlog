@@ -144,3 +144,11 @@ td.fd{color:var(--plan);font-style:italic}
 .cnt{display:inline-block;flex:none;min-width:2.4em;padding:0 6px;border:1px solid var(--line);border-radius:3px;text-align:center;color:var(--amber);font-weight:500}
 #tc td{vertical-align:top}
 .ccode{display:inline-block;min-width:2.2em;margin-right:8px;color:var(--mute)}
+
+/* ---- airports map ---- */
+.amap .pin{cursor:pointer;transition:fill-opacity .2s}
+.amap.sel .pin{fill-opacity:.25}
+.amap.sel .pin.on{fill-opacity:1;stroke:var(--ink);stroke-width:2}
+tr[data-ap],tr[data-aps]{cursor:pointer}
+tr[data-ap].on,tr[data-aps].on{background:#1d3358}
+tr[data-ap].on td b,tr[data-aps].on td b{color:var(--amber)}

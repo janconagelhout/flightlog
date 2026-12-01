@@ -165,8 +165,12 @@ mapdata = {
     'labels': [[c, 8, dy] for c, dy in [('AMS', -10), ('DOH', -8), ('DXB', 6), ('BKK', 4), ('PEK', -6), ('TPE', 4),
                                          ('JFK', 4), ('UIO', 4), ('KUL', 4)]],
 }
-MAP = json.loads(subprocess.run(['node', os.path.join(BUILD, 'map.mjs')], input=json.dumps(mapdata), capture_output=True,
-                                text=True, check=True).stdout)
+def render_map(data):
+    return json.loads(subprocess.run(['node', os.path.join(BUILD, 'map.mjs')], input=json.dumps(data), capture_output=True,
+                                     text=True, check=True).stdout)
+
+
+MAP = render_map(mapdata)
 
 STYLE = open(os.path.join(BUILD, 'style.css'), encoding='utf-8').read()
 SCRIPT = open(os.path.join(BUILD, 'site.js'), encoding='utf-8').read()
@@ -389,7 +393,7 @@ for c in sorted(codes, key=lambda c: (first_visit[c], c)):
     plc = esc(city(c)) + (f' <span class="apn">({esc(nm)})</span>' if nm else '')
     cc = A[c]['country']
     afl = [f for f in rows if c in (f['dept'], f['arr'])]
-    arows.append(f'<tr{rcls(afl)}><td><b>{c}</b></td><td>{plc}</td><td><abbr title="{esc(COUNTRY.get(cc, cc))}">{cc}</abbr></td>'
+    arows.append(f'<tr{rcls(afl)} data-ap="{c}" data-label="{esc(c + " · " + place(c) + ", " + COUNTRY.get(cc, cc) + " · " + str(visits[c]) + " flights")}"><td><b>{c}</b></td><td>{plc}</td><td><abbr title="{esc(COUNTRY.get(cc, cc))}">{cc}</abbr></td>'
                  f'{dcell(first_visit[c])}{ncell(dep[c])}{ncell(arr[c])}{ccell(afl)}</tr>')
 newest_ap = max(codes, key=lambda c: (first_visit[c], c))
 cty = lambda c: A[c]['country']
@@ -402,15 +406,22 @@ for cc in sorted(countries, key=lambda k: (min(first_visit[c] for c in codes if 
     dom = [f for f in rows if cty(f['dept']) == cc and cty(f['arr']) == cc]
     dates = sorted(f['date'] for f, _ in legs)
     cls_ = ' class="fut"' if p == tot else (' class="part"' if p else '')
-    crow.append(f'<tr{cls_}><td data-s="{esc(COUNTRY.get(cc, cc))}"><span class="ccode">{cc}</span><b>{esc(COUNTRY.get(cc, cc))}</b></td><td class="wr" data-s="{len(aps)}"><div class="aplist"><span class="cnt">{len(aps)}</span><span>{", ".join(ap(c) for c in aps)}</span></div></td>'
+    crow.append(f'<tr{cls_} data-aps="{" ".join(aps)}" data-label="{esc(COUNTRY.get(cc, cc) + " · " + plural(len(aps), "airport") + " · " + str(tot) + " flights")}"><td data-s="{esc(COUNTRY.get(cc, cc))}"><span class="ccode">{cc}</span><b>{esc(COUNTRY.get(cc, cc))}</b></td><td class="wr" data-s="{len(aps)}"><div class="aplist"><span class="cnt">{len(aps)}</span><span>{", ".join(ap(c) for c in aps)}</span></div></td>'
                 f'{ncell(d)}{ncell(a)}<td class="num" data-s="{tot}">{pill(p, True)}{tot}</td>'
                 f'{ncell(len(dom), pill(npl(dom), True) + str(len(dom)) if dom else "—")}{dcell(dates[0])}{dcell(dates[-1])}</tr>')
+MAPA = render_map(dict(mapdata, mode='airports', labels=[],
+                       airports=[[A[c]['lon'], A[c]['lat'], c, visits[c], all(f['pl'] for f in rows if c in (f['dept'], f['arr'])),
+                                  f'{place(c)}, {COUNTRY.get(A[c]["country"], A[c]["country"])}'] for c in codes]))
 airports_page = pagehead('All airports', 'Airports', 'Every airport you have flown from or to, in the order you first visited. '
                          'Switch to countries to group them by country. '
                          'The airport name is added in brackets where you used more than one airport in the same city.') + \
     tiles([(len(codes), 'Airports', '', None), (len(countries), 'Countries', '', None),
            (home, 'Most visited', f'{esc(place(home))} · {home_n} flights', None),
            (newest_ap, 'Newest', f'{esc(place(newest_ap))} · {ymd(first_visit[newest_ap])}', None)]) + \
+    f'''<div class="map amap" aria-label="Map of every airport">{MAPA['svg']}
+    <div class="mapbar" hidden><span class="lbl"></span><button type="button" class="reset">Show all</button></div>
+    <span class="cap">Click an airport or a table row to zoom in · purple = planned only</span></div>
+    <script type="application/json" id="appos">{json.dumps(MAPA['pos'])}</script>''' + \
     '<div class="seg" role="group" aria-label="Group airports by"><button type="button" data-view="v-ap" aria-pressed="true">By airport</button>' \
     '<button type="button" data-view="v-cc" aria-pressed="false">By country</button></div>' + \
     '<div id="v-ap" class="view">' + \
