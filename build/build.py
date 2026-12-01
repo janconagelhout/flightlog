@@ -402,7 +402,7 @@ for cc in sorted(countries, key=lambda k: (min(first_visit[c] for c in codes if 
     dom = [f for f in rows if cty(f['dept']) == cc and cty(f['arr']) == cc]
     dates = sorted(f['date'] for f, _ in legs)
     cls_ = ' class="fut"' if p == tot else (' class="part"' if p else '')
-    crow.append(f'<tr{cls_}><td><b>{esc(COUNTRY.get(cc, cc))}</b></td><td>{cc}</td><td class="wr" data-s="{len(aps)}"><div class="aplist"><span class="cnt">{len(aps)}</span><span>{", ".join(ap(c) for c in aps)}</span></div></td>'
+    crow.append(f'<tr{cls_}><td data-s="{esc(COUNTRY.get(cc, cc))}"><span class="ccode">{cc}</span><b>{esc(COUNTRY.get(cc, cc))}</b></td><td class="wr" data-s="{len(aps)}"><div class="aplist"><span class="cnt">{len(aps)}</span><span>{", ".join(ap(c) for c in aps)}</span></div></td>'
                 f'{ncell(d)}{ncell(a)}<td class="num" data-s="{tot}">{pill(p, True)}{tot}</td>'
                 f'{ncell(len(dom), pill(npl(dom), True) + str(len(dom)) if dom else "—")}{dcell(dates[0])}{dcell(dates[-1])}</tr>')
 airports_page = pagehead('All airports', 'Airports', 'Every airport you have flown from or to, in the order you first visited. '
@@ -418,8 +418,8 @@ airports_page = pagehead('All airports', 'Airports', 'Every airport you have flo
                  ('Departed', 'n', ''), ('Arrived', 'n', ''), ('Total', 'n', '')], arows, 'airports',
           'Type a code, city or country', tall=False) + '</div>' + \
     '<div id="v-cc" class="view" hidden>' + \
-    table('tc', [('Country', '', ''), ('Code', '', ''), ('Airports', 'nl', ''), ('Departed', 'n', ''),
-                 ('Arrived', 'n', ''), ('Total', 'n', ''), ('Domestic flights', 'n', ''), ('First visit', 's', 'ascending'),
+    table('tc', [('Country', '', ''), ('Airports', 'nl', ''), ('Departed', 'n', ''),
+                 ('Arrived', 'n', ''), ('Total', 'n', ''), ('Domestic', 'n', ''), ('First visit', 's', 'ascending'),
                  ('Last visit', 's', '')], crow, 'countries', 'Type a country, airport code or city', tall=False) + '</div>'
 
 # ---------- routes ----------
