@@ -86,8 +86,14 @@ def family(t):
     return type_name(t)
 
 
-def airline_code(fn): return 'U2' if fn[:3] in ('EZY', 'EZS', 'EJU') else fn[:2]
-def airline(fn): return 'easyJet' if airline_code(fn) == 'U2' else AIRLINE.get(fn[:2], fn[:2])
+# Brands flown under several airline codes are merged into one airline
+BRAND = {'EZY': 'easyJet', 'EZS': 'easyJet', 'EJU': 'easyJet',
+         'AK': 'AirAsia', 'FD': 'AirAsia', 'D7': 'AirAsia', 'Z2': 'AirAsia',
+         'VJ': 'Vietjet', 'VZ': 'Vietjet'}
+def airline_code(fn): return fn[:3] if fn[:3] in ('EZY', 'EZS', 'EJU') else fn[:2]
+def airline(fn):
+    c = airline_code(fn)
+    return BRAND.get(c) or AIRLINE.get(c, c)
 
 
 def km(a, b):
@@ -468,7 +474,7 @@ for f in past: by_al[airline(f['flight'])].append(f)
 lrows = []
 for name, fl in sorted(by_al.items(), key=lambda x: (-len(x[1]), x[0])):
     n = len(fl); akm = round(sum(f['km'] for f in fl))
-    code = airline_code(fl[0]['flight'])
+    code = ', '.join(k for k, _ in collections.Counter(airline_code(f['flight']) for f in fl).most_common())
     nroutes = len({rid(f['dept'], f['arr']) for f in fl})
     naps = len({c for f in fl for c in (f['dept'], f['arr'])})
     ty = [k for k, _ in collections.Counter(type_name(f['aircraft']) for f in fl).most_common()]
@@ -481,11 +487,12 @@ top_al, top_al_n = al_counts.most_common(1)[0]
 km_al = max(by_al, key=lambda k: sum(f['km'] for f in by_al[k]))
 new_al = max(by_al, key=lambda k: (by_al[k][0]['date'], k))
 airlines_page = pagehead('All airlines', 'Airlines', 'Airlines are counted by flight number, so a codeshare or regional '
-                         'partner flight counts for the airline on your ticket. easyJet includes easyJet Switzerland and Europe.') + \
+                         'partner flight counts for the airline on your ticket. Brands that fly under several codes count as one airline: '
+                         'easyJet (EZY, EZS, EJU), AirAsia (AK, FD, D7, Z2) and Vietjet (VJ, VZ).') + \
     tiles([(len(by_al), 'Airlines', '', None), (top_al_n, 'Most flown', f'{esc(top_al)} · {top_al_n / N:.0%} of flights', None),
            (fmt(round(sum(f['km'] for f in by_al[km_al]))), 'Most km', esc(km_al), None),
            (by_al[new_al][0]['date'][:4], 'Newest airline', f"{esc(new_al)} · {ymd(by_al[new_al][0]['date'])}", None)]) + \
-    table('tl', [('Airline', '', ''), ('Code', '', ''), ('Flights', 'n', 'descending'), ('Share', 'n', ''), ('Total km', 'n', ''),
+    table('tl', [('Airline', '', ''), ('Codes', '', ''), ('Flights', 'n', 'descending'), ('Share', 'n', ''), ('Total km', 'n', ''),
                  ('Routes', 'n', ''), ('Airports', 'n', ''), ('Aircraft', 'nl', ''), ('Longest flight', 'nl', ''),
                  ('First', 's', ''), ('Last', 's', '')], lrows, 'airlines', 'Type an airline, code or aircraft type', tall=False)
 
