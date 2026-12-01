@@ -38,6 +38,11 @@
       bs.forEach(function(x){var on=x===b;x.setAttribute('aria-pressed',on);document.getElementById(x.dataset.view).hidden=!on;});
     });});
   });
+  // Expandable airport lists (count button reveals the codes)
+  document.querySelectorAll('button.cnt[aria-expanded]').forEach(function(btn){
+    btn.addEventListener('click',function(){var open=btn.getAttribute('aria-expanded')!=='true';
+      btn.setAttribute('aria-expanded',open); btn.parentNode.querySelector('.codes').hidden=!open;});
+  });
   // ---- zoomable maps ----
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function zoomer(m){
@@ -113,7 +118,9 @@
       else selectAps([c],row?row.dataset.label:c,row,true);
     });
     bindRows('tr[data-ap]',function(r){selectAps([r.dataset.ap],r.dataset.label,r,false); am.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});});
-    bindRows('tr[data-aps]',function(r){selectAps(r.dataset.aps.split(' '),r.dataset.label,r,false); am.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});});
+    document.querySelectorAll('tr[data-aps] .ctry').forEach(function(btn){
+      btn.addEventListener('click',function(){var r=btn.closest('tr'); selectAps(r.dataset.aps.split(' '),r.dataset.label,r,false); am.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});});
+    });
     ZA.reset.addEventListener('click',function(){selectAps(null);});
   }
 })();

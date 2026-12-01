@@ -406,7 +406,11 @@ for cc in sorted(countries, key=lambda k: (min(first_visit[c] for c in codes if 
     dom = [f for f in rows if cty(f['dept']) == cc and cty(f['arr']) == cc]
     dates = sorted(f['date'] for f, _ in legs)
     cls_ = ' class="fut"' if p == tot else (' class="part"' if p else '')
-    crow.append(f'<tr{cls_} data-aps="{" ".join(aps)}" data-label="{esc(COUNTRY.get(cc, cc) + " · " + plural(len(aps), "airport") + " · " + str(tot) + " flights")}"><td data-s="{esc(COUNTRY.get(cc, cc))}"><span class="ccode">{cc}</span><b>{esc(COUNTRY.get(cc, cc))}</b></td><td class="wr" data-s="{len(aps)}"><div class="aplist"><span class="cnt">{len(aps)}</span><span>{", ".join(ap(c) for c in aps)}</span></div></td>'
+    nm = esc(COUNTRY.get(cc, cc))
+    crow.append(f'<tr{cls_} data-aps="{" ".join(aps)}" data-label="{esc(COUNTRY.get(cc, cc) + " · " + plural(len(aps), "airport") + " · " + str(tot) + " flights")}">'
+                f'<td data-s="{nm}"><button type="button" class="ctry" title="Show {nm} on the map"><span class="ccode">{cc}</span><b>{nm}</b></button></td>'
+                f'<td data-s="{len(aps)}"><div class="aplist"><button type="button" class="cnt" aria-expanded="false" title="Show the airport codes">{len(aps)}</button>'
+                f'<span class="codes" hidden>{", ".join(ap(c) for c in aps)}</span></div></td>'
                 f'{ncell(d)}{ncell(a)}<td class="num" data-s="{tot}">{pill(p, True)}{tot}</td>'
                 f'{ncell(len(dom), pill(npl(dom), True) + str(len(dom)) if dom else "—")}{dcell(dates[0])}{dcell(dates[-1])}</tr>')
 MAPA = render_map(dict(mapdata, mode='airports', labels=[],

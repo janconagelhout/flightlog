@@ -158,9 +158,19 @@ td.fd{color:var(--plan);font-style:italic}
 .amap .pin{cursor:pointer;transition:fill-opacity .2s}
 .amap.sel .pin{fill-opacity:.25}
 .amap.sel .pin.on{fill-opacity:1;stroke:var(--ink);stroke-width:2}
-tr[data-ap],tr[data-aps]{cursor:pointer}
+tr[data-ap]{cursor:pointer}
 tr[data-ap].on,tr[data-aps].on{background:#1d3358}
 tr[data-ap].on td b,tr[data-aps].on td b{color:var(--amber)}
+
+/* ---- country table buttons ---- */
+button.ctry{all:unset;cursor:pointer;display:inline-flex;align-items:baseline;border-bottom:1px dotted var(--mute)}
+button.ctry:hover b{color:var(--amber)}
+button.ctry:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button.cnt{font:inherit;background:transparent;cursor:pointer}
+button.cnt:hover{border-color:var(--amber)}
+button.cnt[aria-expanded="true"]{background:var(--amber);color:var(--bg);border-color:var(--amber)}
+button.cnt:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.aplist .codes{white-space:normal;max-width:360px}
 </style>
 </head>
 <body style="margin:0">
@@ -211,6 +221,11 @@ tr[data-ap].on td b,tr[data-aps].on td b{color:var(--amber)}
     bs.forEach(function(b){b.addEventListener('click',function(){
       bs.forEach(function(x){var on=x===b;x.setAttribute('aria-pressed',on);document.getElementById(x.dataset.view).hidden=!on;});
     });});
+  });
+  // Expandable airport lists (count button reveals the codes)
+  document.querySelectorAll('button.cnt[aria-expanded]').forEach(function(btn){
+    btn.addEventListener('click',function(){var open=btn.getAttribute('aria-expanded')!=='true';
+      btn.setAttribute('aria-expanded',open); btn.parentNode.querySelector('.codes').hidden=!open;});
   });
   // ---- zoomable maps ----
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -287,7 +302,9 @@ tr[data-ap].on td b,tr[data-aps].on td b{color:var(--amber)}
       else selectAps([c],row?row.dataset.label:c,row,true);
     });
     bindRows('tr[data-ap]',function(r){selectAps([r.dataset.ap],r.dataset.label,r,false); am.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});});
-    bindRows('tr[data-aps]',function(r){selectAps(r.dataset.aps.split(' '),r.dataset.label,r,false); am.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});});
+    document.querySelectorAll('tr[data-aps] .ctry').forEach(function(btn){
+      btn.addEventListener('click',function(){var r=btn.closest('tr'); selectAps(r.dataset.aps.split(' '),r.dataset.label,r,false); am.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});});
+    });
     ZA.reset.addEventListener('click',function(){selectAps(null);});
   }
 })();
