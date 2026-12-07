@@ -26,18 +26,18 @@ Filled so far: PH-BUW, G-EZYJ, PH-BFO, A7-BAU, PH-NXU and all SkyEurope (NE) fli
 | OM-NGL | 34757 / 2241 | EI-EDN → TC-JKH AnadoluJet (2009) |
 
 ### Clickair (merged into Vueling 2009), Sterling (bankrupt Oct 2008), bmi (taken over by British Airways 2012)
-"Likely" = the sources don't show the airframe with that airline on the flight date, but the MSN is the most plausible match.
+An MSN in brackets, e.g. (3203), is likely but not confirmed: the sources don't show the airframe with that airline on the flight date, but the MSN is the most plausible match.
 | Reg | Type | MSN | Before / after |
 |---|---|---|---|
 | EC-ICR | A320-211 | 240 | Iberia (EC-587, EC-FIA) → Clickair 2006 → Vueling 2009 → scrapped at Kemble 2014 |
-| EC-KHN | A320-216 | 3203 (likely) | Vueling from 2009 |
-| EC-HTD | A320-214 | 1550 (likely) | Vueling from 2009 → N245NV (USA) 2019 |
-| EC-ICV | A320-211 | 312 (likely) | Iberia → Clickair 2007 → EK-32312 (Armenia) 2009 → EP-IEF (Iran) |
+| EC-KHN | A320-216 | (3203) | Vueling from 2009 |
+| EC-HTD | A320-214 | (1550) | Vueling from 2009 → N245NV (USA) 2019 |
+| EC-ICV | A320-211 | (312) | Iberia → Clickair 2007 → EK-32312 (Armenia) 2009 → EP-IEF (Iran) |
 | OY-MAE | 737-5L9 | 25066 | Maersk Air 1991 (also G-MSKC) → Sterling → PK-TXG (Indonesia) → EP-FSA (Iran) |
-| OY-APB | 737-5L9 | 28084 (likely) | Maersk Air 1996 (also G-MSKE) → F-HCOA (France) 2010 → N375CK (USA) |
+| OY-APB | 737-5L9 | (28084) | Maersk Air 1996 (also G-MSKE) → F-HCOA (France) 2010 → N375CK (USA) |
 | OY-SEM | 737-8BK | 33019 | Sterling → YR-BIC Blue Air → VT-SGK SpiceJet → HL8035 Eastar Jet |
 | OY-MRE | 737-7L9 | 28008 | Sterling 2005 → OY-JTW 2012 → N7830A (USA) 2015, cancelled 2023 |
 | G-MIDL | A321-231 | 1174 | bmi 2000 → N174AG → HL8236 Asiana 2011–2020 → stored Goodyear, scrapped 2022 |
 | G-MIDW | A320-232 | 1183 | bmi 2000 → EC-KEC Spanair 2007 → SE-RJE SAS 2012 → ES-SAP SmartLynx 2017 → stored Marana since 2020 |
 | G-MIDS | A320-232 | 1424 | bmi 2001; later history not found |
-| G-DBCF | A319-131 | 2466 (likely) | bmi 2005 → British Airways (after the 2012 takeover) |
+| G-DBCF | A319-131 | (2466) | bmi 2005 → British Airways (after the 2012 takeover) |
