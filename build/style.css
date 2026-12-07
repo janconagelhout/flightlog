@@ -170,3 +170,5 @@ button.cnt:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .dag{border:0;margin-left:2px;color:var(--mute)}
 .twin{display:inline-block;font-size:11px;letter-spacing:.04em;color:var(--bg);background:var(--sky);border-radius:3px;padding:1px 6px;margin-left:8px;font-weight:600}
 tr.twinrow td:first-child{box-shadow:inset 3px 0 0 var(--sky)}
+.regline{display:block;white-space:nowrap}.regline small{color:var(--mute);font-size:11px}
+tr.twinrow .twin{margin:0 0 3px 0}
