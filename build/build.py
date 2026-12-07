@@ -262,7 +262,8 @@ def pagehead(eyebrow, title, intro):
 CLOSED = {'ISL': 'closed to passenger flights in April 2019 (replaced by IST)',
           'NAY': 'closed in September 2019 (replaced by Beijing Daxing)',
           'SXF': 'became BER Terminal 5 in October 2020, closed in February 2021',
-          'TXL': 'closed in November 2020 (replaced by BER)'}
+          'TXL': 'closed in November 2020 (replaced by BER)',
+          'RYG': 'closed to civil flights in November 2016 (still a military airbase)'}
 def dag(c): return f'<abbr class="dag" title="{esc(CLOSED[c][0].upper() + CLOSED[c][1:])}">†</abbr>' if c in CLOSED else ''
 def ap(c):
     t = f'{place(c)}, {COUNTRY.get(A[c]["country"], A[c]["country"])}' + (f' · {CLOSED[c]}' if c in CLOSED else '')
