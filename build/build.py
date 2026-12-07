@@ -101,7 +101,7 @@ def maker(t):
 
 def airline_code(fn): return fn[:3] if fn[:3] in ('EZY', 'EZS', 'EJU') else fn[:2]
 # Airlines no longer flying passengers get a dagger after their name
-DEFUNCT = {'bmi', 'Martinair', 'SkyEurope', 'Clickair', 'Sterling', 'Meridiana', 'WOW air'}
+DEFUNCT = {'bmi', 'Martinair', 'SkyEurope', 'Clickair', 'Sterling', 'Meridiana', 'WOW air', 'Air Berlin', 'Flybe', 'TAME', 'Thai Smile'}
 def airline(fn):
     c = airline_code(fn)
     name = BRAND.get(c) or AIRLINE.get(c, c)
