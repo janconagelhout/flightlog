@@ -87,3 +87,13 @@ All now have an MSN. In brackets = likely, not confirmed for the flight date.
 | EC-JAB | A320-214 | 2227 | later XA-MLR Interjet (2010), returned to lessor 2020 |
 | EC-JDK | A320-214 | 1769 | later B-6380 (2008), D-ABNK (2014) |
 | HA-LPB | A320-232 | 1635 | later PK-GLA Citilink (2011) |
+
+### Aircraft first flown in 2008
+| Reg | Type | MSN | Note |
+|---|---|---|---|
+| PH-XRD | 737-7K2 | 30659 | Transavia since 2003; later also SX-LWC |
+| D-AERK | A330-322 | 120† | new to LTU 1996 → Air Berlin; EI-FBU I-Fly (2013); withdrawn Dec 2019, stored at Teruel |
+| B-6125 | A330-343X | 773 | China Eastern 2006–2018 → M-ABLM → HS-XTH (2018) |
+| B-2161 | 737-86N | 28655 | Air China 2002–2015 → HL8036 (2015) → N864CS → EI-AZA (2021) |
+| EI-DCC | 737-8AS | 33561 | left the Ryanair fleet around 2011 |
+| EI-DFA | A320-232 | (1305) | ex OO-SSJ; source lists it as an A320, the log says A319 |
