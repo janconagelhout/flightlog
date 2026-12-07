@@ -158,3 +158,27 @@ All now have an MSN. In brackets = likely, not confirmed for the flight date.
 | 9M-TAK | Dash 7-110 | 110 | ex G-BOAW, LN-TAW; Berjaya Air since 1995, parked after 2014 |
 | B-5217 | 737-79L | 34022 | Air China 2005 → LZ-AWL, OY-JTP (2017) |
 | A6-EDH | A380-861 | 025 | ex F-WWSV (test); new to Emirates Jan 2010 |
+
+### Aircraft first flown in 2010–2011 (next 20)
+| Reg | Type | MSN | Note |
+|---|---|---|---|
+| A6-ECJ | 777-31H/ER | 35583 | Emirates 2008 |
+| EI-EKR | 737-8AS | 38503 | Ryanair 2010 |
+| EI-DPP | 737-8AS | 33613 | Ryanair 2007, "Comunitat Valenciana" livery |
+| D-AIQL | A320-211 | 267 | Lufthansa since 1992 |
+| D-ACPI | CRJ-701ER | 10046† | ex C-GIAE (test); CityLine 2002 → Lufthansa Regional; left 2014, ferried to Stuttgart for storage and scrapping |
+| D-ADHS | DHC-8-402 | 4044 | ex N536DS; Augsburg Airways 2008–2013, stored at Maastricht → S2-AGV US-Bangla (2014) |
+| D-ACKJ | CRJ-900LR | 15089 | Lufthansa CityLine 2006 |
+| A6-EBJ | 777-36N/ER | 32787 | Emirates 2005 |
+| A6-EDI | A380-861 | 028 | ex F-WWSZ (test); Emirates 2010 |
+| B-2671 | 737-89L | (30515) | later N154TS (2023) |
+| B-5225 | 737-79P | 33045 | China Eastern 2006 |
+| B-2201 | A320-214 | (914) | → SP-HAF (2014), XU-709 (2015), LY-SPI (2016); registration earlier used on a Trident and an ATR 42 |
+| B-6595 | A321-213 | 4022 | Air China 2009 |
+| A6-ERJ | A340-541 | (694) | |
+| A6-EWH | 777-21H/LR | 35587 | Emirates 2008 |
+| F-GUGH | A318-111 | 2344 | Air France |
+| F-GPYD | ATR 42-500 | (490) | ex F-WWLJ (test); Hop → G-LMRA (2020) |
+| LN-RPX | 737-683 | 28291† | ex N1787B (test), SE-DNN; SAS 1998–2016; broken up at St Athan 2016 |
+| LN-NOR | 737-81D | 39412 | delivered new to Norwegian 5 days before the flight (registration used before on a 737-300, c/n 23827, in 1988–1992) |
+| EI-DLN | 737-8AS | 33595 | Ryanair 2006–2020 → OE-IWB (2021) |
