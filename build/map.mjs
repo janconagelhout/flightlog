@@ -35,7 +35,7 @@ D.airports.sort((a, b) => b[3] - a[3]).forEach(([lon, lat, c, n, planned, label]
   pos[c] = [+p[0].toFixed(1), +p[1].toFixed(1)];
   if (AIRPORTS) {
     const r = Math.min(3 + Math.sqrt(n) * .6, 11).toFixed(1);
-    s += `<circle class="pin" data-ap="${c}" data-r="${r}" cx="${pos[c][0]}" cy="${pos[c][1]}" r="${r}" fill="var(${planned ? '--plan' : '--amber'})" ` +
+    s += `<circle class="pin" data-ap="${c}" data-r="${r}" cx="${pos[c][0]}" cy="${pos[c][1]}" r="${r}" fill="var(${planned ? '--plan' : n >= 15 ? '--hot' : '--amber'})" ` +
          `fill-opacity=".85" stroke="var(--bg)" stroke-width="1" ${NS}><title>${c} · ${label || ''}: ${n} flights</title></circle>`;
   } else {
     const r = Math.min(1.6 + Math.sqrt(n) * .45, 8).toFixed(1);

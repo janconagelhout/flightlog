@@ -512,7 +512,7 @@ airports_page = pagehead('All airports', 'Airports', 'Every airport you have flo
            (newest_ap, 'Newest', f'{esc(place(newest_ap))} · {ymd(first_visit[newest_ap])}', None)]) + \
     f'''<div class="map amap" aria-label="Map of every airport">{MAPA['svg']}
     <div class="mapbar" hidden><span class="lbl"></span><button type="button" class="reset">Show all</button></div>
-    <span class="cap">Click an airport or a table row to zoom in · purple = planned only</span></div>
+    <span class="cap">Click an airport or a table row to zoom in · red = 15 visits or more · purple = planned only</span></div>
     <script type="application/json" id="appos">{json.dumps(MAPA['pos'])}</script>''' + \
     '<div class="seg" role="group" aria-label="Group airports by"><button type="button" data-view="v-ap" aria-pressed="true">By airport</button>' \
     '<button type="button" data-view="v-city" aria-pressed="false">By city</button>' \
