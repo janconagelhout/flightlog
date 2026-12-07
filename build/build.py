@@ -197,7 +197,7 @@ MAP = render_map(mapdata)
 STYLE = open(os.path.join(BUILD, 'style.css'), encoding='utf-8').read()
 SCRIPT = open(os.path.join(BUILD, 'site.js'), encoding='utf-8').read()
 PAGES = [('index', 'Summary'), ('flights', 'Flights'), ('airports', 'Airports'), ('routes', 'Routes'),
-         ('aircraft', 'Aircraft'), ('registrations', 'Registrations'), ('airlines', 'Airlines')]
+         ('airlines', 'Airlines'), ('aircraft', 'Aircraft'), ('registrations', 'Registrations')]
 
 
 def href(p): return './' if p == 'index' else f'{p}.html'
