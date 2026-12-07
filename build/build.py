@@ -612,7 +612,7 @@ by_reg = collections.defaultdict(list)
 for f in past:
     if f['registration']: by_reg[f['registration']].append(f)
 grows = []
-for g, fl in sorted(by_reg.items(), key=lambda x: (-len(x[1]), x[1][0]['date'])):
+for g, fl in sorted(by_reg.items(), key=lambda x: (x[1][0]['date'], x[1][0]['time'].zfill(4), x[0])):
     n = len(fl)
     ty = [k for k, _ in collections.Counter(type_name(f['aircraft']) for f in fl).most_common()]
     al = [k for k, _ in collections.Counter(airline(f['flight']) for f in fl).most_common()]
@@ -632,8 +632,8 @@ regs_page = pagehead('All aircraft registrations', 'Registrations',
     tiles([(len(by_reg), 'Aircraft', '', None), (repeats, 'Flown more than once', f'{sum(len(fl) for g, fl in by_reg.items() if len(fl) > 1)} flights in total', None),
            (f'{top_reg_n}×', 'Most flown', f'{esc(top_reg)} · {esc(reg_type)}', None),
            (f'{gap_years} yrs', 'Longest reunion', f'{esc(gap_reg)} · {by_reg[gap_reg][0]["date"][:4]} and {by_reg[gap_reg][-1]["date"][:4]}', None)]) + \
-    table('tg', [('Registration', '', ''), ('MSN', '', ''), ('Type', '', ''), ('Airline', '', ''), ('Flights', 'n', 'descending'), ('Total km', 'n', ''),
-                 ('Flights on it', '', ''), ('First', 's', ''), ('Last', 's', '')], grows, 'aircraft',
+    table('tg', [('Registration', '', ''), ('MSN', '', ''), ('Type', '', ''), ('Airline', '', ''), ('Flights', 'n', ''), ('Total km', 'n', ''),
+                 ('Flights on it', '', ''), ('First', 's', 'ascending'), ('Last', 's', '')], grows, 'aircraft',
           'Type a registration, type, airline or airport',
           extra_tools='<label class="toggle"><input type="checkbox" data-only-for="tg">Only repeats</label>')
 
