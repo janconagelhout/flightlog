@@ -90,6 +90,15 @@ def family(t):
 BRAND = {'EZY': 'easyJet', 'EZS': 'easyJet', 'EJU': 'easyJet',
          'AK': 'AirAsia', 'FD': 'AirAsia', 'D7': 'AirAsia', 'Z2': 'AirAsia',
          'VJ': 'Vietjet', 'VZ': 'Vietjet'}
+def maker(t):
+    fam = family(t)
+    for key, name in (('Boeing', 'Boeing'), ('Airbus', 'Airbus'), ('A320', 'Airbus'), ('Embraer', 'Embraer'),
+                      ('Bombardier', 'Bombardier'), ('BAe', 'BAe Systems (Avro)'), ('ATR', 'ATR'),
+                      ('De Havilland', 'De Havilland Canada'), ('Fokker', 'Fokker'), ('Dornier', 'Dornier')):
+        if fam.startswith(key): return name
+    return fam
+
+
 def airline_code(fn): return fn[:3] if fn[:3] in ('EZY', 'EZS', 'EJU') else fn[:2]
 def airline(fn):
     c = airline_code(fn)
@@ -559,15 +568,31 @@ for fam, fl in sorted(by_fam.items(), key=lambda x: (-len(x[1]), x[0])):
                     f'{ncell(round(tkm / len(fl)))}<td>{tip(al)}</td>{ncell(nreg)}'
                     f'<td data-s="{round(lf["km"])}">{lf["dept"]}–{lf["arr"]} <span class="muted">{fmt(round(lf["km"]))} km</span></td>'
                     f'{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
+by_mk = collections.defaultdict(list)
+for f in past: by_mk[maker(f['aircraft'])].append(f)
+mk_rows = []
+for mk, fl in sorted(by_mk.items(), key=lambda x: (-len(x[1]), x[0])):
+    tkm = round(sum(f['km'] for f in fl))
+    fams = [k for k, _ in collections.Counter(family(f['aircraft']) for f in fl).most_common()]
+    tys = [k for k, _ in collections.Counter(type_name(f['aircraft']) for f in fl).most_common()]
+    al = [k for k, _ in collections.Counter(airline(f['flight']) for f in fl).most_common()]
+    nreg = len({f['registration'] for f in fl if f['registration']})
+    lf = max(fl, key=lambda f: f['km'])
+    mk_rows.append(f'<tr{rcls(fl)}><td><b>{esc(mk)}</b></td><td data-s="{len(fams)}">{expander(fams, "families", stack=True)}</td>'
+                   f'<td data-s="{len(tys)}">{expander(tys, "aircraft types", stack=True)}</td>{ccell(fl)}{ncell(tkm)}'
+                   f'{ncell(round(tkm / len(fl)))}<td data-s="{len(al)}">{expander(al, "airlines", stack=True)}</td>{ncell(nreg)}'
+                   f'<td data-s="{round(lf["km"])}">{lf["dept"]}–{lf["arr"]} <span class="muted">{fmt(round(lf["km"]))} km</span></td>'
+                   f'{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
 aircraft_page = pagehead('All aircraft', 'Aircraft', 'Every aircraft type you have flown, as written in your log. '
-                         'Switch to families to group variants together, such as the A319, A320 and A321. '
+                         'Switch to families to group variants together, such as the A319, A320 and A321, or to manufacturers. '
                          'Longest is the longest single flight on that type or family.') + \
-    tiles([(len(by_type), 'Types', f'in {len(by_fam)} families', None),
+    tiles([(len(by_type), 'Types', f'in {len(by_fam)} families from {len(by_mk)} manufacturers', None),
            (top_t_n, 'Most flown type', esc(type_name(top_t)), None),
            (fmt(round(sum(f['km'] for f in by_type[km_t]))), 'Most km on one type', esc(type_name(km_t)), None),
            (esc(type_name(new_t)).split(' ', 1)[-1], 'Newest type', f'{esc(type_name(new_t))} · {ymd(by_type[new_t][0]["date"])}', None)]) + \
     '<div class="seg" role="group" aria-label="Group aircraft by"><button type="button" data-view="v-type" aria-pressed="true">By type</button>' \
-    f'<button type="button" data-view="v-fam" aria-pressed="false">By family</button></div>' + \
+    f'<button type="button" data-view="v-fam" aria-pressed="false">By family</button>' \
+    f'<button type="button" data-view="v-mk" aria-pressed="false">By manufacturer</button></div>' + \
     '<div id="v-type" class="view">' + \
     table('tt', [('Type', '', ''), ('Family', '', ''), ('Flights', 'n', 'descending'), ('Total km', 'n', ''), ('Avg km', 'n', ''),
                  ('Airlines', '', ''), ('Registrations', 'n', ''), ('Longest', 'nl', ''), ('First', 's', ''), ('Last', 's', '')],
@@ -575,7 +600,12 @@ aircraft_page = pagehead('All aircraft', 'Aircraft', 'Every aircraft type you ha
     '<div id="v-fam" class="view" hidden>' + \
     table('tfam', [('Family', '', ''), ('Types', 'nl', ''), ('Flights', 'n', 'descending'), ('Total km', 'n', ''), ('Avg km', 'n', ''),
                    ('Airlines', '', ''), ('Registrations', 'n', ''), ('Longest', 'nl', ''), ('First', 's', ''), ('Last', 's', '')],
-          fam_rows, 'families', 'Type a family, aircraft or airline') + '</div>'
+          fam_rows, 'families', 'Type a family, aircraft or airline') + '</div>' + \
+    '<div id="v-mk" class="view" hidden>' + \
+    table('tmk', [('Manufacturer', '', ''), ('Families', 'nl', ''), ('Types', 'nl', ''), ('Flights', 'n', 'descending'),
+                  ('Total km', 'n', ''), ('Avg km', 'n', ''), ('Airlines', 'nl', ''), ('Registrations', 'n', ''),
+                  ('Longest', 'nl', ''), ('First', 's', ''), ('Last', 's', '')],
+          mk_rows, 'manufacturers', 'Type a manufacturer, family, aircraft or airline') + '</div>'
 
 # ---------- registrations ----------
 by_reg = collections.defaultdict(list)
