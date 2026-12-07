@@ -258,7 +258,15 @@ def pagehead(eyebrow, title, intro):
     return f'<header class="pagehead"><div class="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{intro}{legend}</p></header>'
 
 
-def ap(c): return f'<abbr title="{esc(place(c))}, {esc(COUNTRY.get(A[c]["country"], A[c]["country"]))}">{c}</abbr>'
+# Airports no longer open to passenger flights
+CLOSED = {'ISL': 'closed to passenger flights in April 2019 (replaced by IST)',
+          'NAY': 'closed in September 2019 (replaced by Beijing Daxing)',
+          'SXF': 'became BER Terminal 5 in October 2020, closed in February 2021',
+          'TXL': 'closed in November 2020 (replaced by BER)'}
+def dag(c): return f'<abbr class="dag" title="{esc(CLOSED[c][0].upper() + CLOSED[c][1:])}">†</abbr>' if c in CLOSED else ''
+def ap(c):
+    t = f'{place(c)}, {COUNTRY.get(A[c]["country"], A[c]["country"])}' + (f' · {CLOSED[c]}' if c in CLOSED else '')
+    return f'<abbr title="{esc(t)}">{c}</abbr>{dag(c)}'
 def dcell(d): return f'<td data-s="{d}"{" class=\"fd\" title=\"planned\"" if d > TODAY else ""}>{ymd(d)}</td>'
 def ncell(v, txt=None): return f'<td class="num" data-s="{v}">{txt if txt is not None else fmt(v)}</td>'
 def ccell(fl): p = npl(fl); return f'<td class="num" data-s="{len(fl)}">{pill(p, True)}{len(fl)}</td>'
@@ -450,7 +458,7 @@ for c in sorted(codes, key=lambda c: (first_visit[c], c)):
     plc = esc(city(c)) + (f' <span class="apn">({esc(nm)})</span>' if nm else '')
     cc = A[c]['country']
     afl = [f for f in rows if c in (f['dept'], f['arr'])]
-    arows.append(f'<tr{rcls(afl)} data-ap="{c}" data-label="{esc(c + " · " + place(c) + ", " + COUNTRY.get(cc, cc) + " · " + str(visits[c]) + " flights")}"><td><b>{c}</b></td><td>{plc}</td><td><abbr title="{esc(COUNTRY.get(cc, cc))}">{cc}</abbr></td>'
+    arows.append(f'<tr{rcls(afl)} data-ap="{c}" data-label="{esc(c + " · " + place(c) + ", " + COUNTRY.get(cc, cc) + " · " + str(visits[c]) + " flights")}"><td><b>{c}</b>{dag(c)}</td><td>{plc}</td><td><abbr title="{esc(COUNTRY.get(cc, cc))}">{cc}</abbr></td>'
                  f'{dcell(first_visit[c])}{ncell(dep[c])}{ncell(arr[c])}{ccell(afl)}</tr>')
 newest_ap = max(codes, key=lambda c: (first_visit[c], c))
 cty = lambda c: A[c]['country']
@@ -493,7 +501,8 @@ MAPA = render_map(dict(mapdata, mode='airports', labels=[],
                                   f'{place(c)}, {COUNTRY.get(A[c]["country"], A[c]["country"])}'] for c in codes]))
 airports_page = pagehead('All airports', 'Airports', 'Every airport you have flown from or to, in the order you first visited. '
                          'Switch to cities or countries to group them. '
-                         'The airport name is added in brackets where you used more than one airport in the same city.') + \
+                         'The airport name is added in brackets where you used more than one airport in the same city. '
+                         '† = airport no longer open to passenger flights.') + \
     tiles([(len(codes), 'Airports', f'in {len(city_keys)} cities', None), (len(countries), 'Countries', '', None),
            (home, 'Most visited', f'{esc(place(home))} · {home_n} flights', None),
            (newest_ap, 'Newest', f'{esc(place(newest_ap))} · {ymd(first_visit[newest_ap])}', None)]) + \
