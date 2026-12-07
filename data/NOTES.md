@@ -41,3 +41,24 @@ An MSN in brackets, e.g. (3203), is likely but not confirmed: the sources don't 
 | G-MIDW | A320-232 | 1183 | bmi 2000 → EC-KEC Spanair 2007 → SE-RJE SAS 2012 → ES-SAP SmartLynx 2017 → stored Marana since 2020 |
 | G-MIDS | A320-232 | 1424 | bmi 2001; later history not found |
 | G-DBCF | A319-131 | (2466) | bmi 2005 → British Airways (after the 2012 takeover) |
+
+### Aircraft first flown in 2005 or earlier
+All now have an MSN. In brackets = likely, not confirmed for the flight date.
+| Reg | Type | MSN | Note |
+|---|---|---|---|
+| PH-BZG | 767-306/ER | 27960 | later VP-BWX Aeroflot (2006), N1409A Atlas Air (2017) |
+| PH-BXC | 737-8K2 | (29133) | KLM since 1999 |
+| F-GRFB | 737-36N | (28673) | later B-5036, N641CS, 4L-AJO, C5-BDO |
+| F-GJVA | A320-211 | 144 | Air Inter 1991 → Air France 1997; scrapped 2013 |
+| F-GTAL | A321-211 | 1691 | new to Air France 2002 → C-FJNX Air Canada 2016 |
+| G-EZYP | 737-33V | (29340) | later N281CS |
+| G-EZJO | 737-73V | 30244 | later HK-4641X (2009) |
+| G-EZJD | 737-73V | 30242 | later PR-GIN GOL (2006), N323GL; broken up 2018 |
+| G-EZJL | 737-73V | 30247 | later PR-VBO (2009), N879SY; stored 2021 |
+| G-EZJE | 737-73V | 30238 | |
+| PH-XRA | 737-7K2 | 30784 | Jan 2005 flight was in the Basiq Air period; later OE-ILH (2021) |
+| PH-XRY | 737-7K2 | (33463) | Transavia since 2003 |
+| 9M-MKR | A330-322 | (095) | ex C-FBUS; later OO-SFV Brussels Airlines (2010) |
+| B-2056 | 777-21B/ER | 27525 | new to China Southern 1997; scrapped 2015 |
+| G-EZEB | A319-111 | 2120 | easyJet 2004–2019, same airframe on the 2014 flights |
+| G-EZID | A319-111 | 2442 | later VP-BDY Rusline (2012), EI-GFN (2018), VP-BKD (2021) |
