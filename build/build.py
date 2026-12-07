@@ -618,7 +618,8 @@ for g, fl in sorted(by_reg.items(), key=lambda x: (-len(x[1]), x[1][0]['date']))
     al = [k for k, _ in collections.Counter(airline(f['flight']) for f in fl).most_common()]
     rts = [f'{f["dept"]}–{f["arr"]} ({f["date"][:4]}{", planned" if f["pl"] else ""})' for f in fl]
     chip = f'<span class="chip">{n}×</span>' if n > 1 else ''
-    grows.append(f'<tr{rcls(fl, "repeat" if n > 1 else "")}><td><b>{esc(g)}</b>{chip}</td><td>{tip(ty, 1)}</td><td>{tip(al, 2)}</td>'
+    msns = sorted({f.get('msn', '') for f in fl if f.get('msn')})
+    grows.append(f'<tr{rcls(fl, "repeat" if n > 1 else "")}><td><b>{esc(g)}</b>{chip}</td><td>{esc(", ".join(msns)) or "—"}</td><td>{tip(ty, 1)}</td><td>{tip(al, 2)}</td>'
                  f'{ccell(fl)}<td class="wr">{esc(", ".join(rts))}</td>{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
 repeats = sum(1 for fl in by_reg.values() if len(fl) > 1)
 gap_reg = max((g for g in by_reg if len(by_reg[g]) > 1),
@@ -631,7 +632,7 @@ regs_page = pagehead('All aircraft registrations', 'Registrations',
     tiles([(len(by_reg), 'Aircraft', '', None), (repeats, 'Flown more than once', f'{sum(len(fl) for g, fl in by_reg.items() if len(fl) > 1)} flights in total', None),
            (f'{top_reg_n}×', 'Most flown', f'{esc(top_reg)} · {esc(reg_type)}', None),
            (f'{gap_years} yrs', 'Longest reunion', f'{esc(gap_reg)} · {by_reg[gap_reg][0]["date"][:4]} and {by_reg[gap_reg][-1]["date"][:4]}', None)]) + \
-    table('tg', [('Registration', '', ''), ('Type', '', ''), ('Airline', '', ''), ('Flights', 'n', 'descending'),
+    table('tg', [('Registration', '', ''), ('MSN', '', ''), ('Type', '', ''), ('Airline', '', ''), ('Flights', 'n', 'descending'),
                  ('Flights on it', '', ''), ('First', 's', ''), ('Last', 's', '')], grows, 'aircraft',
           'Type a registration, type, airline or airport',
           extra_tools='<label class="toggle"><input type="checkbox" data-only-for="tg">Only repeats</label>')

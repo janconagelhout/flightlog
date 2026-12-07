@@ -6,7 +6,7 @@ Janco's flight log infographic, served by the Cloudflare Worker `flightlog`
 ## Update the site
 
 1. Add or edit rows in `data/flights.csv`
-   (columns: date YYYYMMDD, time HHMM local, dept, arr, flight, registration, aircraft, class Y/Y+/C/F, seat, alone `*`).
+   (columns: date YYYYMMDD, time HHMM local, dept, arr, flight, registration, aircraft, class Y/Y+/C/F, seat, alone `*`, msn = manufacturer serial number).
 2. Rebuild: `pip install airportsdata && (cd build && npm install) && python3 build/build.py`
    (optional argument: cut-off date YYYYMMDD between flown and planned flights; default today).
 3. Commit `data/flights.csv` and `public/index.html` and push to `main`.
