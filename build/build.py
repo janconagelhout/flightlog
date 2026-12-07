@@ -393,7 +393,7 @@ summary = f'''
       <div><b>{total_km / 384400:.1f}×</b>to the Moon</div>
     </div>
   </header>
-  <div class="map" aria-label="Map of every route flown">{MAP['svg']}<span class="cap">Every route flown · amber = flown 5 times or more · dashed purple = planned only</span></div>
+  <div class="map" aria-label="Map of every route flown">{MAP['svg']}<span class="cap">Every route flown · amber = flown 6 times or more · dashed purple = planned only</span></div>
   {tiles([((N, P), 'Flights', '', 'flights'), ((len(codes), new_codes), 'Airports', '', 'airports'), ((len(countries), new_cc), 'Countries', '', 'airports'),
           ((len(types), new_types), 'Aircraft types', '', 'aircraft'), (n_airframes, 'Different aircraft', f'{len(regs)} registrations', 'registrations'),
           ((f'~{round(hours / 24)}', P), 'Days in the air*', '', None)], four=False)}
@@ -542,7 +542,7 @@ for r, fl in sorted(by_route.items(), key=lambda x: (-len(x[1]), x[0])):
     al = [k for k, _ in collections.Counter(airline(f['flight']) for f in fl).most_common()]
     ty = [k for k, _ in collections.Counter(type_name(f['aircraft']) for f in fl).most_common()]
     label = f'{a} ⇄ {b} · {place(a)} – {place(b)} · {fmt(dist)} km · {len(fl)}×'
-    rrows.append(f'<tr{rcls(fl)} data-route="{r}" data-label="{esc(label)}"><td><b>{a} ⇄ {b}</b> <span class="muted">{esc(place(a))} – {esc(place(b))}</span></td>'
+    rrows.append(f'<tr{rcls(fl)} data-route="{r}" data-label="{esc(label)}"><td><b><abbr title="{esc(place(a))} – {esc(place(b))}">{a} ⇄ {b}</abbr></b></td>'
                  f'{ccell(fl)}<td class="num" data-s="{out}">{out} / {back}</td>{ncell(dist)}{ncell(round(sum(f['km'] for f in fl)))}'
                  f'<td data-s="{len(al)}">{expander(al, "airlines", stack=True)}</td><td data-s="{len(ty)}">{expander(ty, "aircraft types", stack=True)}</td>{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
 once = sum(1 for fl in by_route.values() if len(fl) == 1)
@@ -552,7 +552,7 @@ routes_page = pagehead('All routes', 'Routes', 'Each airport pair counts as one 
                        'Click a route in the table or on the map to zoom to it.') + \
     f'''<div class="map rmap" aria-label="Interactive route map">{MAP['svg']}
     <div class="mapbar" hidden><span class="lbl"></span><button type="button" class="reset">Show all</button></div>
-    <span class="cap">Click a route to zoom in · amber = flown 5 times or more · dashed purple = planned only</span></div>
+    <span class="cap">Click a route to zoom in · amber = flown 6 times or more · dashed purple = planned only</span></div>
     <script type="application/json" id="bbox">{json.dumps(MAP['bbox'])}</script>''' + \
     tiles([(len(by_route), 'Routes', f'{once} flown only once', None),
            (f'{top_route_n}×', 'Most flown', f'{top_route[0]} ⇄ {top_route[1]}', None),

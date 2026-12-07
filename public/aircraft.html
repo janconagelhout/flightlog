@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Layout: one tall night-flight poster — map hero, departure-board tiles, then a two-column grid of findings */
 :root{
   --bg:#0b1626; --panel:#11213a; --line:#22385a; --ink:#e9eef6; --mute:#8ea2bf;
@@ -181,6 +182,8 @@ button.cnt:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 tr.twinrow td:first-child{box-shadow:inset 3px 0 0 var(--sky)}
 .regline{display:block;white-space:nowrap}.regline small{color:var(--mute);font-size:11px}
 tr.twinrow .twin{margin:0 0 3px 0}
+tr[data-route] td b abbr{border-bottom:0}
+@media (max-width:600px){table{font-size:12px}}
 </style>
 </head>
 <body style="margin:0">

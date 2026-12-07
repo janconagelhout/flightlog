@@ -26,7 +26,7 @@ D.routes.sort((a, b) => a[4] - b[4]).forEach(r => {
   const line = {type: 'LineString', coordinates: [[r[0], r[1]], [r[2], r[3]]]};
   bbox[id] = path.bounds(line).flat().map(v => +v.toFixed(1));
   const dash = r[6] ? 'stroke-dasharray="4 4" ' : '';
-  s += `<path data-route="${id}" ${dash}d="${path(line)}" stroke="var(${r[6] ? '--plan' : n >= 5 ? '--amber' : '--sky'})" ` +
+  s += `<path data-route="${id}" ${dash}d="${path(line)}" stroke="var(${r[6] ? '--plan' : n >= 6 ? '--amber' : '--sky'})" ` +
        `stroke-width="${Math.min(.8 + n * .18, 3.2).toFixed(2)}" opacity="${r[6] ? .95 : Math.min(.35 + n * .08, .95).toFixed(2)}" ${NS}><title>${id.replace('-', ' ⇄ ')}: ${n}×</title></path>`;
 });
 s += '</g><g>';
