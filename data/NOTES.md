@@ -10,6 +10,7 @@
 ## Aircraft serial numbers (msn column)
 
 The `msn` column holds the manufacturer serial number, which identifies an airframe even after it is re-registered.
+Notation: `(12345)` = likely, not confirmed for the flight date; `12345†` = confirmed scrapped, stored or withdrawn from use.
 Filled so far: PH-BUW, G-EZYJ, PH-BFO, A7-BAU, PH-NXU and all SkyEurope (NE) flights. Sources: airhistory.net, airport-data.com.
 
 ### Where the SkyEurope 737-76Ns went (SkyEurope ceased operations 1 Sep 2009)

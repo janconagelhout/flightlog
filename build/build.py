@@ -275,6 +275,13 @@ def expander(items, what, stack=False):
             f'<span class="codes{" stack" if stack else ""}" hidden>{body}</span></div>')
 
 
+def msn_html(m):
+    # (12345) = likely, not confirmed; 12345† = confirmed scrapped, stored or withdrawn from use
+    gone = m.endswith('†'); m = m.rstrip('†')
+    out = f'<abbr title="Likely, not confirmed by the sources">{esc(m)}</abbr>' if m.startswith('(') else esc(m)
+    return out + ('<abbr class="dag" title="Scrapped, stored or withdrawn from use (confirmed)">†</abbr>' if gone else '')
+
+
 def table(tid, heads, body_rows, unit, filter_hint, extra_tools='', tall=False):
     th = ''.join(f'<th{" class=\"num\" data-k=\"n\"" if k == "n" else (" data-k=\"n\"" if k == "nl" else "")}{" aria-sort=\"" + s + "\"" if s else ""}>{h}</th>'
                  for h, k, s in heads)
@@ -619,7 +626,7 @@ for g, fl in sorted(by_reg.items(), key=lambda x: (x[1][0]['date'], x[1][0]['tim
     rts = [f'{f["dept"]}–{f["arr"]} ({f["date"][:4]}{", planned" if f["pl"] else ""})' for f in fl]
     chip = f'<span class="chip">{n}×</span>' if n > 1 else ''
     msns = sorted({f.get('msn', '') for f in fl if f.get('msn')})
-    grows.append(f'<tr{rcls(fl, "repeat" if n > 1 else "")}><td><b>{esc(g)}</b>{chip}</td><td>{", ".join(f'<abbr title="Likely, not confirmed by the sources">{esc(m)}</abbr>' if m.startswith('(') else esc(m) for m in msns) or "—"}</td><td>{tip(ty, 1)}</td><td>{tip(al, 2)}</td>'
+    grows.append(f'<tr{rcls(fl, "repeat" if n > 1 else "")}><td><b>{esc(g)}</b>{chip}</td><td>{", ".join(msn_html(m) for m in msns) or "—"}</td><td>{tip(ty, 1)}</td><td>{tip(al, 2)}</td>'
                  f'{ccell(fl)}{ncell(round(sum(f["km"] for f in fl)))}<td class="wr">{esc(", ".join(rts))}</td>{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
 repeats = sum(1 for fl in by_reg.values() if len(fl) > 1)
 gap_reg = max((g for g in by_reg if len(by_reg[g]) > 1),
