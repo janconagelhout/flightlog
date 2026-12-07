@@ -175,6 +175,7 @@ button.cnt:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 #tl td{vertical-align:top}
 .codes.stack span{white-space:nowrap}
 #tmk td{vertical-align:top}
+#tr td,#tt td,#tfam td{vertical-align:top}
 </style>
 </head>
 <body style="margin:0">
@@ -259,7 +260,7 @@ button.cnt:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
   function bindRows(sel,fn){
     document.querySelectorAll(sel).forEach(function(r){
       r.tabIndex=0;
-      r.addEventListener('click',function(e){if(e.target.closest('a'))return; fn(r);});
+      r.addEventListener('click',function(e){if(e.target.closest('a,button'))return; fn(r);});
       r.addEventListener('keydown',function(e){if(e.key==='Enter')fn(r);});
     });
   }

@@ -74,7 +74,7 @@
   function bindRows(sel,fn){
     document.querySelectorAll(sel).forEach(function(r){
       r.tabIndex=0;
-      r.addEventListener('click',function(e){if(e.target.closest('a'))return; fn(r);});
+      r.addEventListener('click',function(e){if(e.target.closest('a,button'))return; fn(r);});
       r.addEventListener('keydown',function(e){if(e.key==='Enter')fn(r);});
     });
   }

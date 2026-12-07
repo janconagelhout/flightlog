@@ -166,3 +166,4 @@ button.cnt:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 #tl td{vertical-align:top}
 .codes.stack span{white-space:nowrap}
 #tmk td{vertical-align:top}
+#tr td,#tt td,#tfam td{vertical-align:top}
