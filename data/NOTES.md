@@ -134,3 +134,27 @@ All now have an MSN. In brackets = likely, not confirmed for the flight date.
 | G-CELF | 737-377 | 24302† | ex VH-CZM Ansett 1988; broken up at St Athan 2018 |
 | EI-DHG | 737-8AS | 33576 | |
 | LN-KKC | 737-3Y5 | 25615† | ex 9H-ABT Air Malta; → G-GDFH Jet2 (2012); scrapped at St Athan 2020 |
+
+### Aircraft first flown in 2010 (first 20)
+| Reg | Type | MSN | Note |
+|---|---|---|---|
+| A6-EKT | A330-243 | 293 | Emirates 1999; later EI-FSE (2017) |
+| A6-EBK | 777-31H/ER | 34481 | ex N5020K (test); Emirates since 2006 |
+| HS-TGF | 747-4D7 | 33770† | Thai Airways; broken up 2023 (the registration was used before on a 747-200, c/n 22337) |
+| HS-TGA | 747-4D7 | 32369† | Thai Airways 2001–2020; dismantled 2023 (registration used before on a DC-10 and a 747-200) |
+| B-6058 | A330-243 | 656 | China Southern since 2005 |
+| B-2285 | A321-231 | (1995) | |
+| A6-ECG | 777-31H/ER | 35579 | new to Emirates April 2008 |
+| A6-EKU | A330-243 | 295 | Emirates 1999; World Cup 2006 titles |
+| HB-IXU | Avro RJ100 | E3276 | ex G-6-276 (test); Swiss 2005 → C-FULP (2017) → N3276 (2019) |
+| A6-ECD | 777-36N/ER | 32795 | |
+| A6-ECK | 777-31H/ER | 35584 | ex N5017V (test) |
+| HL7472 | 747-4B5 | 26403 | Korean Air since 1996 |
+| HL7757 | 737-8GQ | (35790) | |
+| B-2876 | 757-26D | 33967 | Shanghai Airlines 2005; later N823DX |
+| B-5399 | 737-86N | 35224 | China United 2008; later N102BC |
+| B-6511 | A330-343X | (1110) | ex F-WWYG (test) |
+| 9M-XAA | A330-301 | 054† | ex EC-JMF, F-OMSA, N54AN, EI-SHN; AirAsia X's first A330; broken up at Marana 2017 |
+| 9M-TAK | Dash 7-110 | 110 | ex G-BOAW, LN-TAW; Berjaya Air since 1995, parked after 2014 |
+| B-5217 | 737-79L | 34022 | Air China 2005 → LZ-AWL, OY-JTP (2017) |
+| A6-EDH | A380-861 | 025 | ex F-WWSV (test); new to Emirates Jan 2010 |

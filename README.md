@@ -13,3 +13,5 @@ Janco's flight log infographic, served by the Cloudflare Worker `flightlog`
 
 `build/build.py` computes every number on the page; `build/map.mjs` renders the route map;
 `build/style.css` and `build/tables.js` hold the page styling and table sorting/filtering.
+
+`build/check_airframes.py` looks for the same airframe under two registrations (same MSN, or an earlier/later registration in `data/NOTES.md` that also appears in the log).
