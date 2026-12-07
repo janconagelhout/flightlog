@@ -115,7 +115,7 @@ All now have an MSN. In brackets = likely, not confirmed for the flight date.
 | A6-EBM | 777-31H/ER | 34482 | still with Emirates (2023) |
 | A6-EAF | A330-243 | 392 | |
 | B-2382 | A340-313 | 141† | China Eastern 1996; stored at Tarbes awaiting dismantling |
-| HB-IYV | Avro RJ100 | (E3377) | ex G-CFAB; later M-ABKY, 5A-DLG (2018) |
+| HB-IYV | Avro RJ100 | E3377 | built 2000 as G-CFAB (CityFlyer Express); Swiss 2006, photos 2007 and 2010 bracket the flight; stored at Cranfield 2016; M-ABKY → Air Libya (2018) |
 | HB-IXW | Avro RJ100 | E3272† | Crossair 1995 → Swiss; broken up at Kemble 2016 |
 | EI-DYE | 737-8AS | 36568 | still with Ryanair (2025) |
 | PH-XRZ | 737-7K2 | 33462† | Transavia 2003; broken up at St Athan 2019 |
