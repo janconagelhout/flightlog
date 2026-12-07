@@ -63,3 +63,14 @@ All now have an MSN. In brackets = likely, not confirmed for the flight date.
 | B-2056 | 777-21B/ER | 27525 | new to China Southern 1997; scrapped 2015 |
 | G-EZEB | A319-111 | 2120 | easyJet 2004–2019, same airframe on the 2014 flights |
 | G-EZID | A319-111 | 2442 | later VP-BDY Rusline (2012), EI-GFN (2018), VP-BKD (2021) |
+
+### Aircraft first flown in 2006
+| Reg | Type | MSN | Note |
+|---|---|---|---|
+| PH-BQB | 777-206/ER | 33712 | stored briefly at AMS in 2020, back in KLM service since |
+| PH-BFI | 747-406BC | 25086† | KLM "City of Jakarta"; withdrawn from use, registration cancelled 2020 |
+| G-EZAM | A319-111 | 2037 | ex G-CCKA, HB-JZA; later EC-MUX (2018) |
+| G-EZIV | A319-111 | 2565 | |
+| G-EZAL | A319-111 | 2754† | withdrawn 2020 → N9312U United, stored at Goodyear since Dec 2020 |
+| G-EZIC | A319-111 | 2436 | later CC-AID (2013) |
+| HB-JZJ | A319-111 | 2265† | ex G-EZES; later N304NV Allegiant (2014); broken up at Orlando Sanford 2022 |
