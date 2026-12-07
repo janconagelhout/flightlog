@@ -74,3 +74,16 @@ All now have an MSN. In brackets = likely, not confirmed for the flight date.
 | G-EZAL | A319-111 | 2754† | withdrawn 2020 → N9312U United, stored at Goodyear since Dec 2020 |
 | G-EZIC | A319-111 | 2436 | later CC-AID (2013) |
 | HB-JZJ | A319-111 | 2265† | ex G-EZES; later N304NV Allegiant (2014); broken up at Orlando Sanford 2022 |
+
+### Aircraft first flown in 2007
+| Reg | Type | MSN | Note |
+|---|---|---|---|
+| EI-DLG | 737-8AS | 33589 | Ryanair, "Zegnamy PLL LOT!" titles 2006–2014 |
+| EI-CSX | 737-8AS | (32778) | later VQ-BBR Moscow Airlines (2008), VQ-BJF UTair (2011) |
+| G-EZIG | A319-111 | 2460† | later SP-IBC OLT Express, CC-AHD Sky Airline (2012); stored at Marana since 2020 |
+| G-EZEP | A319-111 | 2251 | later CC-AFZ Sky Airline |
+| EI-DHN | 737-8AS | 33577 | still with Ryanair (photographed Nov 2025) |
+| EI-DAD | 737-8AS | 33544 | converted to freighter 2020; ASL Airlines Ireland for Amazon Prime Air |
+| EC-JAB | A320-214 | 2227 | later XA-MLR Interjet (2010), returned to lessor 2020 |
+| EC-JDK | A320-214 | 1769 | later B-6380 (2008), D-ABNK (2014) |
+| HA-LPB | A320-232 | 1635 | later PK-GLA Citilink (2011) |
