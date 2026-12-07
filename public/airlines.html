@@ -184,6 +184,12 @@ tr.twinrow td:first-child{box-shadow:inset 3px 0 0 var(--sky)}
 tr.twinrow .twin{margin:0 0 3px 0}
 tr[data-route] td b abbr{border-bottom:0}
 @media (max-width:600px){table{font-size:12px}}
+.map svg{touch-action:pan-x pan-y;cursor:grab}
+.map svg.panning{cursor:grabbing}
+.zoombtns{position:absolute;bottom:10px;right:10px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--panel)}
+.zoombtns button{font:16px/1 var(--mono);width:30px;height:30px;color:var(--ink);background:transparent;border:0;cursor:pointer}
+.zoombtns button+button{border-top:1px solid var(--line)}
+.zoombtns button:hover{color:var(--amber)}
 </style>
 </head>
 <body style="margin:0">
@@ -251,7 +257,7 @@ tr[data-route] td b abbr{border-bottom:0}
     function go(to){
       cancelAnimationFrame(anim); var from=cur.slice(), t0=performance.now(), d=reduce?1:650;
       function step(now){var p=Math.min(1,(now-t0)/d), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
-        cur=from.map(function(f,i){return f+(to[i]-f)*e;}); apply(cur); if(p<1)anim=requestAnimationFrame(step);}
+        cur=from.map(function(f,i){return f+(to[i]-f)*e;}); apply(cur); if(p<1)anim=requestAnimationFrame(step); else svg.style.touchAction=cur[2]<W-.5?'none':'pan-x pan-y';}
       anim=requestAnimationFrame(step);
     }
     function fit(b,minSize){
@@ -259,6 +265,48 @@ tr[data-route] td b abbr{border-bottom:0}
       w*=1.5; h*=1.5; if(w/h>W/H)h=w*H/W; else w=h*W/H;
       return [cx-w/2,cy-h/2,w,h];
     }
+    // Free zoom and pan, never closer than the zoom used for a single airport
+    var MINW=fit([0,0,0,0],60)[2];
+    function clamp(v){
+      var w=Math.min(W,Math.max(MINW,v[2])), h=w*H/W;
+      var x=Math.min(W-w,Math.max(0,v[0])), y=Math.min(H-h,Math.max(0,v[1]));
+      return [x,y,w,h];
+    }
+    function setNow(v){cancelAnimationFrame(anim); cur=clamp(v); apply(cur); svg.style.touchAction=cur[2]<W-.5?'none':'pan-x pan-y';}
+    function pt(cx,cy){var r=svg.getBoundingClientRect(); return [cur[0]+(cx-r.left)/r.width*cur[2], cur[1]+(cy-r.top)/r.height*cur[3]];}
+    function zoomAt(f,cx,cy){var p=pt(cx,cy), w=Math.min(W,Math.max(MINW,cur[2]*f)), h=w*H/W, r=svg.getBoundingClientRect();
+      setNow([p[0]-(cx-r.left)/r.width*w, p[1]-(cy-r.top)/r.height*h, w, h]);}
+    svg.addEventListener('wheel',function(e){
+      if(!e.ctrlKey&&!e.metaKey)return; // plain scrolling keeps scrolling the page; Ctrl/Cmd + scroll or a trackpad pinch zooms
+      e.preventDefault(); zoomAt(Math.exp(e.deltaY*.01),e.clientX,e.clientY);
+    },{passive:false});
+    var ptrs={}, drag=null, moved=false;
+    svg.addEventListener('pointerdown',function(e){
+      ptrs[e.pointerId]=[e.clientX,e.clientY]; moved=false;
+      var ids=Object.keys(ptrs);
+      if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]]; drag={pinch:Math.hypot(a[0]-b[0],a[1]-b[1]),w:cur[2]};}
+      else drag={x:e.clientX,y:e.clientY,v:cur.slice()};
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!ptrs[e.pointerId]||!drag)return; ptrs[e.pointerId]=[e.clientX,e.clientY];
+      var ids=Object.keys(ptrs);
+      if(drag.pinch&&ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]], d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+        moved=true; zoomAt(drag.w*drag.pinch/d/cur[2],(a[0]+b[0])/2,(a[1]+b[1])/2); return;}
+      if(drag.pinch||cur[2]>=W-.5)return;
+      var dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>4)moved=true;
+      if(!moved)return;
+      var r=svg.getBoundingClientRect(); setNow([drag.v[0]-dx/r.width*drag.v[2], drag.v[1]-dy/r.height*drag.v[3], drag.v[2], drag.v[3]]);
+      svg.classList.add('panning');
+    });
+    function up(e){delete ptrs[e.pointerId]; if(!Object.keys(ptrs).length){drag=null; svg.classList.remove('panning');}}
+    svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up); svg.addEventListener('pointerleave',up);
+    svg.addEventListener('click',function(e){if(moved){e.stopImmediatePropagation(); e.preventDefault(); moved=false;}},true);
+    var zb=document.createElement('div'); zb.className='zoombtns';
+    zb.innerHTML='<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button>';
+    m.appendChild(zb);
+    function zbtn(f){var r=svg.getBoundingClientRect(); var from=cur.slice(); zoomAt(f,r.left+r.width/2,r.top+r.height/2); var to=cur.slice(); cur=from; go(to);}
+    zb.children[0].addEventListener('click',function(){zbtn(.6);});
+    zb.children[1].addEventListener('click',function(){zbtn(1/.6);});
     var bar=m.querySelector('.mapbar'), lbl=m.querySelector('.lbl');
     return {svg:svg, go:go, fit:fit, all:function(){go([0,0,W,H]);},
             show:function(text){bar.hidden=!text; if(text)lbl.textContent=text; m.classList.toggle('sel',!!text);},

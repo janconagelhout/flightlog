@@ -512,7 +512,7 @@ airports_page = pagehead('All airports', 'Airports', 'Every airport you have flo
            (newest_ap, 'Newest', f'{esc(place(newest_ap))} · {ymd(first_visit[newest_ap])}', None)]) + \
     f'''<div class="map amap" aria-label="Map of every airport">{MAPA['svg']}
     <div class="mapbar" hidden><span class="lbl"></span><button type="button" class="reset">Show all</button></div>
-    <span class="cap">Click an airport or a table row to zoom in · red = 15 visits or more · purple = planned only</span></div>
+    <span class="cap">Click an airport or a table row to zoom in · pinch, Ctrl + scroll or +/− to zoom, drag to pan · red = 15 visits or more · purple = planned only</span></div>
     <script type="application/json" id="appos">{json.dumps(MAPA['pos'])}</script>''' + \
     '<div class="seg" role="group" aria-label="Group airports by"><button type="button" data-view="v-ap" aria-pressed="true">By airport</button>' \
     '<button type="button" data-view="v-city" aria-pressed="false">By city</button>' \
@@ -552,7 +552,7 @@ routes_page = pagehead('All routes', 'Routes', 'Each airport pair counts as one 
                        'Click a route in the table or on the map to zoom to it.') + \
     f'''<div class="map rmap" aria-label="Interactive route map">{MAP['svg']}
     <div class="mapbar" hidden><span class="lbl"></span><button type="button" class="reset">Show all</button></div>
-    <span class="cap">Click a route to zoom in · amber = flown 6 times or more · dashed purple = planned only</span></div>
+    <span class="cap">Click a route to zoom in · pinch, Ctrl + scroll or +/− to zoom, drag to pan · amber = flown 6 times or more · dashed purple = planned only</span></div>
     <script type="application/json" id="bbox">{json.dumps(MAP['bbox'])}</script>''' + \
     tiles([(len(by_route), 'Routes', f'{once} flown only once', None),
            (f'{top_route_n}×', 'Most flown', f'{top_route[0]} ⇄ {top_route[1]}', None),
