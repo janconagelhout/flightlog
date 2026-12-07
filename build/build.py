@@ -217,7 +217,7 @@ def layout(page, title, body):
 {STYLE}</style>
 </head>
 <body style="margin:0">
-<nav class="nav" aria-label="Pages"><div class="navin"><a class="brand" href="./">Janco's <span>Logbook</span></a><div class="links">{links}</div></div></nav>
+<nav class="nav" aria-label="Pages"><div class="navin"><a class="brand" href="./">Janco's <span>Flight Log</span></a><div class="links">{links}</div></div></nav>
 <div class="wrap">
 {body}
   <footer>Distances are great-circle distances between airports. Statistics include {plural(P, 'planned flight')} after {nice_date(TODAY)}; <span class="pcol">purple</span> marks numbers that include them.</footer>
@@ -722,10 +722,10 @@ airlines_page = pagehead('All airlines', 'Airlines', 'Airlines are counted by fl
 
 # ---------- write ----------
 OUT = os.path.join(ROOT, 'public')
-pages = {'index': ("Janco's Logbook", summary), 'flights': ('Flights · Janco\'s Logbook', flights_page),
-         'airports': ('Airports · Janco\'s Logbook', airports_page), 'routes': ('Routes · Janco\'s Logbook', routes_page),
-         'aircraft': ('Aircraft · Janco\'s Logbook', aircraft_page),
-         'registrations': ('Registrations · Janco\'s Logbook', regs_page), 'airlines': ('Airlines · Janco\'s Logbook', airlines_page)}
+pages = {'index': ("Janco's Flight Log", summary), 'flights': ('Flights · Janco\'s Flight Log', flights_page),
+         'airports': ('Airports · Janco\'s Flight Log', airports_page), 'routes': ('Routes · Janco\'s Flight Log', routes_page),
+         'aircraft': ('Aircraft · Janco\'s Flight Log', aircraft_page),
+         'registrations': ('Registrations · Janco\'s Flight Log', regs_page), 'airlines': ('Airlines · Janco\'s Flight Log', airlines_page)}
 for p, (title, body) in pages.items():
     open(os.path.join(OUT, f'{p}.html'), 'w', encoding='utf-8').write(layout(p, title, body))
 print(f'Built {len(pages)} pages: {len(flown)} flown + {len(planned)} planned flights, {fmt(total_km)} km, {len(codes)} airports, '
