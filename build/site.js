@@ -111,8 +111,8 @@
     }
     ZA.svg.addEventListener('click',function(e){
       var p=e.target.closest('.pin'); if(!p)return; var c=p.dataset.ap;
-      var cv=document.getElementById('v-cc'), byCountry=cv&&!cv.hidden;
-      var row=byCountry?[].filter.call(document.querySelectorAll('tr[data-aps]'),function(r){return r.dataset.aps.split(' ').indexOf(c)>-1;})[0]
+      var byCountry=!!document.querySelector('.view:not([hidden]) tr[data-aps]');
+      var row=byCountry?[].filter.call(document.querySelectorAll('.view:not([hidden]) tr[data-aps]'),function(r){return r.dataset.aps.split(' ').indexOf(c)>-1;})[0]
                        :document.querySelector('tr[data-ap="'+c+'"]');
       if(byCountry&&row)selectAps(row.dataset.aps.split(' '),row.dataset.label,row,true);
       else selectAps([c],row?row.dataset.label:c,row,true);
