@@ -618,6 +618,10 @@ aircraft_page = pagehead('All aircraft', 'Aircraft', 'Every aircraft type you ha
 by_reg = collections.defaultdict(list)
 for f in past:
     if f['registration']: by_reg[f['registration']].append(f)
+msn_regs = collections.defaultdict(set)
+for f in past:
+    if f.get('msn') and f['registration']: msn_regs[f['msn'].strip('()†')].add(f['registration'])
+twins = {g: sorted(regs - {g}) for regs in msn_regs.values() if len(regs) > 1 for g in regs}
 grows = []
 for g, fl in sorted(by_reg.items(), key=lambda x: (x[1][0]['date'], x[1][0]['time'].zfill(4), x[0])):
     n = len(fl)
@@ -626,7 +630,8 @@ for g, fl in sorted(by_reg.items(), key=lambda x: (x[1][0]['date'], x[1][0]['tim
     rts = [f'{f["dept"]}–{f["arr"]} ({f["date"][:4]}{", planned" if f["pl"] else ""})' for f in fl]
     chip = f'<span class="chip">{n}×</span>' if n > 1 else ''
     msns = sorted({f.get('msn', '') for f in fl if f.get('msn')})
-    grows.append(f'<tr{rcls(fl, "repeat" if n > 1 else "")}><td><b>{esc(g)}</b>{chip}</td><td>{", ".join(msn_html(m) for m in msns) or "—"}</td><td>{tip(ty, 1)}</td><td>{tip(al, 2)}</td>'
+    twin = ''.join(f'<span class="twin" title="Same airframe (same MSN) as {esc(o)}">= {esc(o)}</span>' for o in twins.get(g, []))
+    grows.append(f'<tr{rcls(fl, " ".join(x for x in ("repeat" if n > 1 else "", "twinrow" if g in twins else "") if x))}><td><b>{esc(g)}</b>{chip}{twin}</td><td>{", ".join(msn_html(m) for m in msns) or "—"}</td><td>{tip(ty, 1)}</td><td>{tip(al, 2)}</td>'
                  f'{ccell(fl)}{ncell(round(sum(f["km"] for f in fl)))}<td class="wr">{esc(", ".join(rts))}</td>{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
 repeats = sum(1 for fl in by_reg.values() if len(fl) > 1)
 gap_reg = max((g for g in by_reg if len(by_reg[g]) > 1),
@@ -634,7 +639,8 @@ gap_reg = max((g for g in by_reg if len(by_reg[g]) > 1),
 gap_years = int(by_reg[gap_reg][-1]['date'][:4]) - int(by_reg[gap_reg][0]['date'][:4])
 no_reg = sum(1 for f in past if not f['registration'])
 regs_page = pagehead('All aircraft registrations', 'Registrations',
-                     'Every individual aircraft you have flown on. Aircraft you flew more than once are marked in amber.'
+                     'Every individual aircraft you have flown on. Aircraft you flew more than once are marked in amber; '
+                     'a blue "= …" tag marks the same airframe flown under another registration (same MSN).'
                      + (f' {plural(no_reg, "flight has", "flights have")} no registration in the log.' if no_reg else '')) + \
     tiles([(len(by_reg), 'Aircraft', '', None), (repeats, 'Flown more than once', f'{sum(len(fl) for g, fl in by_reg.items() if len(fl) > 1)} flights in total', None),
            (f'{top_reg_n}×', 'Most flown', f'{esc(top_reg)} · {esc(reg_type)}', None),

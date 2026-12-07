@@ -2,7 +2,7 @@
 """Look for the same airframe under two registrations in the log.
 
 1. Same MSN on different registrations in data/flights.csv.
-2. Registrations mentioned in data/NOTES.md (an airframe's earlier/later registrations) that also appear in the log.
+2. Registrations listed in data/airframes.csv or data/NOTES.md (an airframe's earlier/later registrations) that also appear in the log.
 """
 import collections, csv, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,4 +22,11 @@ for line in open(os.path.join(ROOT, 'data', 'NOTES.md'), encoding='utf-8'):
     for o in re.findall(r'\b([A-Z0-9]{1,2}-?[A-Z0-9]{2,5})\b', ' '.join(cells[1:])):
         if norm(o) in logregs and norm(o) != norm(cells[0]) and re.search(r'[A-Z]', o) and re.search(r'\d|-', o):
             hits.append((cells[0], logregs[norm(o)]))
+af = os.path.join(ROOT, 'data', 'airframes.csv')
+if os.path.exists(af):
+    for r in csv.DictReader(open(af, encoding='utf-8')):
+        for o in r['all_registrations'].split(';'):
+            o = o.strip()
+            if o and norm(o) in logregs and norm(o) != norm(r['registration']):
+                hits.append((r['registration'], logregs[norm(o)]))
 print('Other registrations of a found airframe that also appear in the log:', sorted(set(hits)) or 'none')
