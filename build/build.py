@@ -184,8 +184,8 @@ mapdata = {
     'routes': [[A[a]['lon'], A[a]['lat'], A[b]['lon'], A[b]['lat'], n, rid(a, b),
                 all(f['pl'] for f in rows if rid(f['dept'], f['arr']) == rid(a, b))] for (a, b), n in routes.items()],
     'airports': [[A[c]['lon'], A[c]['lat'], c, visits[c]] for c in codes],
-    'labels': [[c, 8, dy] for c, dy in [('AMS', -10), ('DOH', -8), ('DXB', 6), ('BKK', 4), ('PEK', -6), ('TPE', 4),
-                                         ('JFK', 4), ('UIO', 4), ('KUL', 4)]],
+    # Label every airport on a route flown 6 times or more (offsets are worked out in map.mjs)
+    'labels': sorted({c for (a, b), n in routes.items() if n >= 6 for c in (a, b)}, key=lambda c: -visits[c]),
 }
 def render_map(data):
     return json.loads(subprocess.run(['node', os.path.join(BUILD, 'map.mjs')], input=json.dumps(data), capture_output=True,

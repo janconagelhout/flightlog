@@ -52,7 +52,7 @@
       svg.setAttribute('viewBox',v.map(function(x){return x.toFixed(1);}).join(' '));
       var k=v[2]/W;
       circles.forEach(function(c){c.setAttribute('r',(c.dataset.r*Math.max(Math.sqrt(k)*.6,.08)*(k>=.99?1/.6:1)).toFixed(2));});
-      texts.forEach(function(t){t.setAttribute('font-size',(13*k).toFixed(2));t.setAttribute('x',(+t.dataset.x+t.dataset.dx*k).toFixed(1));t.setAttribute('y',(+t.dataset.y+t.dataset.dy*k).toFixed(1));});
+      texts.forEach(function(t){t.setAttribute('font-size',(13*k).toFixed(2));if(t.hasAttribute('stroke'))t.setAttribute('stroke-width',(3*k).toFixed(2));t.setAttribute('x',(+t.dataset.x+t.dataset.dx*k).toFixed(1));t.setAttribute('y',(+t.dataset.y+t.dataset.dy*k).toFixed(1));});
     }
     function go(to){
       cancelAnimationFrame(anim); var from=cur.slice(), t0=performance.now(), d=reduce?1:650;

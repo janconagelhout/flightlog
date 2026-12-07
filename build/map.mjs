@@ -43,11 +43,19 @@ D.airports.sort((a, b) => b[3] - a[3]).forEach(([lon, lat, c, n, planned, label]
   }
 });
 s += '</g><g>';
-D.labels.forEach(([c, dx, dy]) => {
+// Place labels greedily: try right, left, above, below; skip spots that overlap an earlier label or pin
+const boxes = [];
+const hit = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+D.labels.forEach(lab => {
+  const c = Array.isArray(lab) ? lab[0] : lab;
   const a = D.airports.find(x => x[2] === c); if (!a) return;
-  const p = proj([a[0], a[1]]);
+  const p = proj([a[0], a[1]]), w = 24, h = 10;
+  const cands = Array.isArray(lab) ? [[lab[1], lab[2]]] : [[6, 4], [-6 - w, 4], [-w / 2, -6], [-w / 2, 14], [6, -6], [6, 14], [-6 - w, -6], [-6 - w, 14]];
+  let pick = cands.find(([dx, dy]) => !hit([p[0] + dx, p[1] + dy - h, p[0] + dx + w, p[1] + dy])) || cands[0];
+  const [dx, dy] = pick;
+  boxes.push([p[0] + dx, p[1] + dy - h, p[0] + dx + w, p[1] + dy]);
   s += `<text data-x="${p[0].toFixed(1)}" data-y="${p[1].toFixed(1)}" data-dx="${dx}" data-dy="${dy}" x="${(p[0] + dx).toFixed(1)}" y="${(p[1] + dy).toFixed(1)}" ` +
-       `fill="var(--amber)" font-family="IBM Plex Mono,monospace" font-size="13" font-weight="500">${c}</text>`;
+       `fill="var(--amber)" font-family="IBM Plex Mono,monospace" font-size="13" font-weight="500" paint-order="stroke" stroke="var(--bg)" stroke-width="3" stroke-linejoin="round">${c}</text>`;
 });
 s += '</g></svg>';
 process.stdout.write(JSON.stringify({svg: s, bbox, pos, size: [W, H]}));
