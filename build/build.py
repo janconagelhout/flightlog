@@ -652,9 +652,14 @@ for k, fl in sorted(by_frame.items(), key=lambda x: (x[1][0]['date'], x[1][0]['t
                  f'{ccell(fl)}{ncell(round(sum(f["km"] for f in fl)))}<td class="wr">{esc(", ".join(rts))}</td>{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
 n_twins = sum(1 for fl in by_frame.values() if len({f['registration'] for f in fl}) > 1)
 repeats = sum(1 for fl in by_frame.values() if len(fl) > 1)
-gap_reg = max((g for g in by_reg if len(by_reg[g]) > 1),
-              key=lambda g: int(by_reg[g][-1]['date'][:4]) - int(by_reg[g][0]['date'][:4]))
-gap_years = int(by_reg[gap_reg][-1]['date'][:4]) - int(by_reg[gap_reg][0]['date'][:4])
+def frame_label(fl):
+    m = best_msn(fl)
+    regs = ' / '.join(dict.fromkeys(f['registration'] for f in fl))
+    return (f'MSN {m} · ' if m else '') + f'{regs} · {type_name(fl[0]["aircraft"])}'
+yr = lambda fl: int(fl[-1]['date'][:4]) - int(fl[0]['date'][:4])
+top_fr = max(by_frame.values(), key=lambda fl: (len(fl), yr(fl)))
+gap_fr = max((fl for fl in by_frame.values() if len(fl) > 1), key=yr)
+gap_years = yr(gap_fr)
 no_reg = sum(1 for f in past if not f['registration'])
 regs_page = pagehead('All aircraft registrations', 'Registrations',
                      'Every individual airframe you have flown on, identified by its manufacturer serial number (MSN). '
@@ -662,8 +667,8 @@ regs_page = pagehead('All aircraft registrations', 'Registrations',
                      'MSN in brackets = likely, not confirmed; † = scrapped, stored or withdrawn from use.'
                      + (f' {plural(no_reg, "flight has", "flights have")} no registration in the log.' if no_reg else '')) + \
     tiles([(len(by_frame), 'Airframes', f'{len(by_reg)} registrations · {n_twins} under two', None), (repeats, 'Flown more than once', f'{sum(len(fl) for fl in by_frame.values() if len(fl) > 1)} flights in total', None),
-           (f'{top_reg_n}×', 'Most flown', f'{esc(top_reg)} · {esc(reg_type)}', None),
-           (f'{gap_years} yrs', 'Longest reunion', f'{esc(gap_reg)} · {by_reg[gap_reg][0]["date"][:4]} and {by_reg[gap_reg][-1]["date"][:4]}', None)]) + \
+           (f'{len(top_fr)}×', 'Most flown', esc(frame_label(top_fr)), None),
+           (f'{gap_years} yrs', 'Longest reunion', f'{esc(frame_label(gap_fr))} · {gap_fr[0]["date"][:4]} and {gap_fr[-1]["date"][:4]}', None)]) + \
     table('tg', [('MSN', '', ''), ('Registration', '', ''), ('Type', '', ''), ('Airline', '', ''), ('Flights', 'n', ''), ('Total km', 'n', ''),
                  ('Flights on it', '', ''), ('First', 's', 'ascending'), ('Last', 's', '')], grows, 'aircraft',
           'Type a registration, type, airline or airport',
