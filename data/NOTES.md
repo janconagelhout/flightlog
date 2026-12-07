@@ -182,3 +182,29 @@ All now have an MSN. In brackets = likely, not confirmed for the flight date.
 | LN-RPX | 737-683 | 28291† | ex N1787B (test), SE-DNN; SAS 1998–2016; broken up at St Athan 2016 |
 | LN-NOR | 737-81D | 39412 | delivered new to Norwegian 5 days before the flight (registration used before on a 737-300, c/n 23827, in 1988–1992) |
 | EI-DLN | 737-8AS | 33595 | Ryanair 2006–2020 → OE-IWB (2021) |
+
+### Aircraft first flown in 2011 (next 20) plus two re-registered Ryanair/easyJet aircraft
+| Reg | Type | MSN | Note |
+|---|---|---|---|
+| 9H-QBG | 737-8AS | 44804 | ex EI-GDG Ryanair (2017–2020) → Malta Air (2020) |
+| OE-IJB | A320-214 | 6572 | ex D-AVVL (test), G-EZOL easyJet UK (2015–2017), also OE-INC → easyJet Europe (2017) |
+| EI-DYK | 737-8AS | 36573 | Ryanair 2008 → HL8051 Jeju Air (2015) |
+| EI-EGB | 737-8AS | 38491 | Ryanair 2009 |
+| EI-EKP | 737-8AS | 35028 | Ryanair 2010 |
+| EI-EBT | 737-8AS | 35000 | Ryanair 2009 → HL8069 T'way (2016) |
+| D-AVRJ | Avro RJ85 | E2277 | ex G-BWKY; Lufthansa CityLine 1996 → CP-2850 Ecojet (2014) |
+| D-ACKB | CRJ-900LR | 15073 | ex C-FJVT; CityLine 2006; later N905EA |
+| F-HBXD | E170 | (17000281) | Régional → Hop! |
+| PH-BXI | 737-8K2 | 30358 | KLM "Zilvermeeuw", new 2000, still flying 2024 |
+| G-CELH | 737-330 | 23525† | ex D-ABXD (Lufthansa 1986), TF-ABL; Jet2 2004–2018; broken up at Lasham 2022 |
+| EI-RJV | Avro RJ85 | E2370 | ex G-6-370, N534XJ; CityJet 2007 → P4-ARI (2014), LaMia (YV3035, CP-2997) |
+| EI-RJZ | Avro RJ85 | E2326 | ex G-6-326, N512XJ; CityJet 2008–2020 → Irish Air Corps trainer |
+| A6-EMW | 777-31H | 32700† | destroyed by fire after a landing accident at Dubai, 3 Aug 2016 (Emirates flight 521) |
+| VT-SCM | A319-112 | (3620) | Air India |
+| A6-EBG | 777-36N/ER | 33862† | Emirates 2005; stored Aug 2020 as OE-ILT / N282GE |
+| A7-BAQ | 777-3DZ/ER | 38247 | Qatar Airways 2010 |
+| A7-BAN | 777-3DZ/ER | 38246 | Qatar Airways 2011 |
+| B-5356 | 737-81B | 35385 | China Southern 2008 |
+| A7-BAJ | 777-3DZ/ER | 36096 | Qatar Airways 2010 |
+| A7-ACA | A330-203 | 473 | Qatar Airways 2002 → 9H-AGP (2019) |
+| A6-EAE | A330-243 | 384 | Emirates 2001 |
