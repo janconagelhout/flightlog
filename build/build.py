@@ -139,6 +139,9 @@ codes = sorted(visits)
 countries = {A[c]['country'] for c in codes}
 types = {f['aircraft'] for f in past}
 regs = collections.Counter(f['registration'] for f in past if f['registration'])
+# Unique airframes: type family + MSN where known, otherwise the registration
+n_airframes = len({(family(f['aircraft']), f['msn'].strip('()†')) if f.get('msn') else ('reg', f['registration'])
+                   for f in past if f['registration']})
 hours = sum(f['km'] / 800 + 0.5 for f in past)
 years = collections.Counter(f['date'][:4] for f in past)
 year_list = [(str(y), years.get(str(y), 0)) for y in range(int(past[0]['date'][:4]), int(past[-1]['date'][:4]) + 1)]
@@ -392,7 +395,7 @@ summary = f'''
   </header>
   <div class="map" aria-label="Map of every route flown">{MAP['svg']}<span class="cap">Every route flown · amber = flown 5 times or more · dashed purple = planned only</span></div>
   {tiles([((N, P), 'Flights', '', 'flights'), ((len(codes), new_codes), 'Airports', '', 'airports'), ((len(countries), new_cc), 'Countries', '', 'airports'),
-          ((len(types), new_types), 'Aircraft types', '', 'aircraft'), (len(regs), 'Different aircraft', '', 'registrations'),
+          ((len(types), new_types), 'Aircraft types', '', 'aircraft'), (n_airframes, 'Different aircraft', f'{len(regs)} registrations', 'registrations'),
           ((f'~{round(hours / 24)}', P), 'Days in the air*', '', None)], four=False)}
   <div class="grid">
     <section class="years">
