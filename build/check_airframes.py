@@ -12,7 +12,7 @@ logregs = {norm(r['registration']): r['registration'] for r in rows if r['regist
 by_msn = collections.defaultdict(set)
 for r in rows:
     m = r.get('msn', '').strip('()†')
-    if m and r['registration']: by_msn[m].add(r['registration'])
+    if m and r['registration']: by_msn[(r['aircraft'].split('-')[0][:2] + ('32' if r['aircraft'][:3] in ('A31','A32','32S') else r['aircraft'].split('-')[0]), m)].add(r['registration'])
 dups = {m: regs for m, regs in by_msn.items() if len(regs) > 1}
 print('Same MSN under different registrations:', dups or 'none')
 hits = []

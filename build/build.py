@@ -620,7 +620,7 @@ for f in past:
     if f['registration']: by_reg[f['registration']].append(f)
 msn_regs = collections.defaultdict(set)
 for f in past:
-    if f.get('msn') and f['registration']: msn_regs[f['msn'].strip('()†')].add(f['registration'])
+    if f.get('msn') and f['registration']: msn_regs[(family(f['aircraft']), f['msn'].strip('()†'))].add(f['registration'])
 twins = {g: sorted(regs - {g}) for regs in msn_regs.values() if len(regs) > 1 for g in regs}
 grows = []
 for g, fl in sorted(by_reg.items(), key=lambda x: (x[1][0]['date'], x[1][0]['time'].zfill(4), x[0])):
