@@ -100,9 +100,14 @@ def maker(t):
 
 
 def airline_code(fn): return fn[:3] if fn[:3] in ('EZY', 'EZS', 'EJU') else fn[:2]
+# Airlines no longer flying passengers get a dagger after their name
+DEFUNCT = {'bmi', 'Martinair', 'SkyEurope', 'Clickair', 'Sterling', 'Meridiana', 'WOW air'}
 def airline(fn):
     c = airline_code(fn)
-    return BRAND.get(c) or AIRLINE.get(c, c)
+    name = BRAND.get(c) or AIRLINE.get(c, c)
+    return name + '†' if name in DEFUNCT else name
+def name_html(n):
+    return (esc(n[:-1]) + '<abbr class="dag" title="No longer flying">†</abbr>') if n.endswith('†') else esc(n)
 
 
 def km(a, b):
@@ -685,7 +690,7 @@ for name, fl in sorted(by_al.items(), key=lambda x: (-len(x[1]), x[0])):
     naps = len({c for f in fl for c in (f['dept'], f['arr'])})
     ty = [k for k, _ in collections.Counter(type_name(f['aircraft']) for f in fl).most_common()]
     lf = max(fl, key=lambda f: f['km'])
-    lrows.append(f'<tr{rcls(fl)}><td><b>{esc(name)}</b></td><td>{esc(code)}</td>{ccell(fl)}{ncell(round(n / N * 1000), f"{n / N:.1%}")}'
+    lrows.append(f'<tr{rcls(fl)}><td><b>{name_html(name)}</b></td><td>{esc(code)}</td>{ccell(fl)}{ncell(round(n / N * 1000), f"{n / N:.1%}")}'
                  f'{ncell(akm)}{ncell(nroutes)}{ncell(naps)}<td data-s="{len(ty)}">{expander(ty, 'aircraft types', stack=True)}</td>'
                  f'<td data-s="{round(lf["km"])}">{esc(lf["flight"])} {lf["dept"]}–{lf["arr"]}</td>{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
 al_counts = collections.Counter({k: len(v) for k, v in by_al.items()})
@@ -694,8 +699,8 @@ km_al = max(by_al, key=lambda k: sum(f['km'] for f in by_al[k]))
 new_al = max(by_al, key=lambda k: (by_al[k][0]['date'], k))
 airlines_page = pagehead('All airlines', 'Airlines', 'Airlines are counted by flight number, so a codeshare or regional '
                          'partner flight counts for the airline on your ticket. Brands that fly under several codes count as one airline: '
-                         'easyJet (EZY, EZS, EJU), AirAsia (AK, FD, D7, Z2) and Vietjet (VJ, VZ).') + \
-    tiles([(len(by_al), 'Airlines', '', None), (top_al_n, 'Most flown', f'{esc(top_al)} · {top_al_n / N:.0%} of flights', None),
+                         'easyJet (EZY, EZS, EJU), AirAsia (AK, FD, D7, Z2) and Vietjet (VJ, VZ). † = airline no longer flying.') + \
+    tiles([(len(by_al), 'Airlines', f'{sum(1 for a in by_al if a.endswith("†"))} no longer flying', None), (top_al_n, 'Most flown', f'{esc(top_al)} · {top_al_n / N:.0%} of flights', None),
            (fmt(round(sum(f['km'] for f in by_al[km_al]))), 'Most km', esc(km_al), None),
            (by_al[new_al][0]['date'][:4], 'Newest airline', f"{esc(new_al)} · {ymd(by_al[new_al][0]['date'])}", None)]) + \
     table('tl', [('Airline', '', ''), ('Codes', '', ''), ('Flights', 'n', 'descending'), ('Share', 'n', ''), ('Total km', 'n', ''),
