@@ -393,7 +393,7 @@ summary = f'''
       <div><b>{total_km / 384400:.1f}×</b>to the Moon</div>
     </div>
   </header>
-  <div class="map" aria-label="Map of every route flown">{MAP['svg']}<span class="cap">Every route flown · amber = flown 6 times or more · dashed purple = planned only</span></div>
+  <div class="map zmap" aria-label="Map of every route flown">{MAP['svg']}<span class="cap">Every route flown · pinch, Ctrl + scroll or +/− to zoom, drag to pan · amber = flown 6 times or more · dashed purple = planned only</span></div>
   {tiles([((N, P), 'Flights', '', 'flights'), ((len(codes), new_codes), 'Airports', '', 'airports'), ((len(countries), new_cc), 'Countries', '', 'airports'),
           ((len(types), new_types), 'Aircraft types', '', 'aircraft'), (n_airframes, 'Different aircraft', f'{len(regs)} registrations', 'registrations'),
           ((f'~{round(hours / 24)}', P), 'Days in the air*', '', None)], four=False)}

@@ -269,7 +269,7 @@ tr[data-route] td b abbr{border-bottom:0}
       return [cx-w/2,cy-h/2,w,h];
     }
     // Free zoom and pan, never closer than the zoom used for a single airport
-    var MINW=fit([0,0,0,0],60)[2];
+    var MINW=fit([0,0,0,0],60)[2]/2; // a bit closer than the single-airport zoom
     function clamp(v){
       var w=Math.min(W,Math.max(MINW,v[2])), h=w*H/W;
       var x=Math.min(W-w,Math.max(0,v[0])), y=Math.min(H-h,Math.max(0,v[1]));
@@ -312,7 +312,7 @@ tr[data-route] td b abbr{border-bottom:0}
     zb.children[1].addEventListener('click',function(){zbtn(1/.6);});
     var bar=m.querySelector('.mapbar'), lbl=m.querySelector('.lbl');
     return {svg:svg, go:go, fit:fit, all:function(){go([0,0,W,H]);},
-            show:function(text){bar.hidden=!text; if(text)lbl.textContent=text; m.classList.toggle('sel',!!text);},
+            show:function(text){if(!bar)return; bar.hidden=!text; if(text)lbl.textContent=text; m.classList.toggle('sel',!!text);},
             reset:m.querySelector('.reset')};
   }
   function clearOn(sel){[].forEach.call(document.querySelectorAll(sel),function(e){e.classList.remove('on');});}
@@ -323,6 +323,9 @@ tr[data-route] td b abbr{border-bottom:0}
       r.addEventListener('keydown',function(e){if(e.key==='Enter')fn(r);});
     });
   }
+
+  // Summary map: zoom and pan only
+  var zm=document.querySelector('.zmap'); if(zm)zoomer(zm);
 
   // Routes map: click a route (map or table) to zoom to it
   var rm=document.querySelector('.rmap');
