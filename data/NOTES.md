@@ -97,3 +97,40 @@ All now have an MSN. In brackets = likely, not confirmed for the flight date.
 | B-2161 | 737-86N | 28655 | Air China 2002–2015 → HL8036 (2015) → N864CS → EI-AZA (2021) |
 | EI-DCC | 737-8AS | 33561 | left the Ryanair fleet around 2011 |
 | EI-DFA | A319-112 | 1305† | ex F-WQQG, D-ANDI, OO-SSJ; Meridiana; withdrawn Jan 2013, broken up at Kemble Nov 2013 (Planespotters, Airfleets; airport-data wrongly lists it as an A320) |
+
+### Aircraft first flown in 2009
+| Reg | Type | MSN | Note |
+|---|---|---|---|
+| A6-EAR | A330-243 | 536 | Emirates 2003–2016 → C-GUBD (2017) |
+| A6-ERP | A340-313 | 185 | ex Singapore Airlines; Emirates 2004–2016 → 9H-FOX Hi Fly (2017) |
+| A6-ERO | A340-313X | 163† | ex 9V-SJG Singapore Airlines; Emirates 2004–2016 → 9H-AGJ Hi Fly; broken up at Teruel 2019 |
+| A6-EKQ | A330-243 | 248 | → C-GJDA Air Transat (2016), G-TCCF Thomas Cook (2018), Condor |
+| A6-EKW | A330-243 | 316† | → TC-OCL Onur Air (2015); broken up at Antalya 2020 |
+| A6-EDB | A380-861 | 013† | ex D-AXAB; withdrawn 2020, scrapped 2021 |
+| A6-EMS | 777-31H | 29067† | Emirates 2002; withdrawn from use 2017 |
+| A6-EBE | 777-36N/ER | 32788 | withdrawn 2020, now N263GE being converted to a freighter in Israel |
+| A6-EAO | A330-243 | 509† | → OE-IEK (2015), TC-OCN, VP-CBB; stored at Cairo since 2022 |
+| A6-EKV | A330-243 | 314 | → C-GUBF (2018) |
+| A6-EBC | 777-36N/ER | 32790 | withdrawn 2020, N261GE, moved to Tel Aviv for freighter conversion 2024 |
+| A6-EBM | 777-31H/ER | 34482 | still with Emirates (2023) |
+| A6-EAF | A330-243 | 392 | |
+| B-2382 | A340-313 | 141† | China Eastern 1996; stored at Tarbes awaiting dismantling |
+| HB-IYV | Avro RJ100 | (E3377) | ex G-CFAB; later M-ABKY, 5A-DLG (2018) |
+| HB-IXW | Avro RJ100 | E3272† | Crossair 1995 → Swiss; broken up at Kemble 2016 |
+| EI-DYE | 737-8AS | 36568 | still with Ryanair (2025) |
+| PH-XRZ | 737-7K2 | 33462† | Transavia 2003; broken up at St Athan 2019 |
+| EI-DWJ | 737-8AS | 36077 | |
+| EI-EBO | 737-8AS | 35004 | delivered to Ryanair 11 days before the flight |
+| HA-LPC | A320-233 | 892† | ex VP-BVD ACES Colombia; → PK-GLC Citilink (2011), N892GL; in storage since 2019 |
+| HA-LPD | A320-233 | 1902 | |
+| HA-LPJ | A320-232 | 3127 | |
+| EI-DWO | 737-8AS | 36079 | |
+| EI-EFP | 737-8AS | 37540 | → HL8090 Jeju Air (2017) |
+| HB-JZG | A319-111 | 2196 | ex G-EZEI; → OO-SSV Brussels Airlines (2011) |
+| HB-JZP | A319-111 | 2427 | ex G-EZIB; → N307NV Allegiant (2015) |
+| HB-JZO | A319-111 | 2398 | ex G-HMCC; → N305NV Allegiant (2015) |
+| HB-JZI | A319-111 | 2245† | ex G-EZEN; in long-term storage at St Athan since 2020 |
+| G-CELB | 737-377 | 23664† | ex VH-CZL; Jet2 2003–2016, permanently withdrawn from use |
+| G-CELF | 737-377 | 24302† | ex VH-CZM Ansett 1988; broken up at St Athan 2018 |
+| EI-DHG | 737-8AS | 33576 | |
+| LN-KKC | 737-3Y5 | 25615† | ex 9H-ABT Air Malta; → G-GDFH Jet2 (2012); scrapped at St Athan 2020 |
