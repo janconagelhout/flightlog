@@ -96,4 +96,4 @@ All now have an MSN. In brackets = likely, not confirmed for the flight date.
 | B-6125 | A330-343X | 773 | China Eastern 2006–2018 → M-ABLM → HS-XTH (2018) |
 | B-2161 | 737-86N | 28655 | Air China 2002–2015 → HL8036 (2015) → N864CS → EI-AZA (2021) |
 | EI-DCC | 737-8AS | 33561 | left the Ryanair fleet around 2011 |
-| EI-DFA | A320-232 | (1305) | ex OO-SSJ; source lists it as an A320, the log says A319 |
+| EI-DFA | A319-112 | 1305† | ex F-WQQG, D-ANDI, OO-SSJ; Meridiana; withdrawn Jan 2013, broken up at Kemble Nov 2013 (Planespotters, Airfleets; airport-data wrongly lists it as an A320) |
