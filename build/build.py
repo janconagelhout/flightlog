@@ -266,7 +266,7 @@ def expander(items, what, stack=False):
             f'<span class="codes{" stack" if stack else ""}" hidden>{body}</span></div>')
 
 
-def table(tid, heads, body_rows, unit, filter_hint, extra_tools='', tall=True):
+def table(tid, heads, body_rows, unit, filter_hint, extra_tools='', tall=False):
     th = ''.join(f'<th{" class=\"num\" data-k=\"n\"" if k == "n" else (" data-k=\"n\"" if k == "nl" else "")}{" aria-sort=\"" + s + "\"" if s else ""}>{h}</th>'
                  for h, k, s in heads)
     return (f'<section class="full"><div class="tools"><label for="q-{tid}">Filter</label>'
@@ -486,15 +486,15 @@ airports_page = pagehead('All airports', 'Airports', 'Every airport you have flo
     '<div id="v-ap" class="view">' + \
     table('ta', [('Code', '', ''), ('City', '', ''), ('Country', '', ''), ('First visit', 's', 'ascending'),
                  ('Departed', 'n', ''), ('Arrived', 'n', ''), ('Total', 'n', '')], arows, 'airports',
-          'Type a code, city or country', tall=False) + '</div>' + \
+          'Type a code, city or country') + '</div>' + \
     '<div id="v-city" class="view" hidden>' + \
     table('tcity', [('City', '', ''), ('Airports', 'nl', ''), ('Departed', 'n', ''), ('Arrived', 'n', ''), ('Total', 'n', ''),
                     ('First visit', 's', 'ascending'), ('Last visit', 's', '')], cityrows, 'cities',
-          'Type a city, country or airport code', tall=False) + '</div>' + \
+          'Type a city, country or airport code') + '</div>' + \
     '<div id="v-cc" class="view" hidden>' + \
     table('tc', [('Country', '', ''), ('Airports', 'nl', ''), ('Departed', 'n', ''),
                  ('Arrived', 'n', ''), ('Total', 'n', ''), ('Domestic', 'n', ''), ('First visit', 's', 'ascending'),
-                 ('Last visit', 's', '')], crow, 'countries', 'Type a country, airport code or city', tall=False) + '</div>'
+                 ('Last visit', 's', '')], crow, 'countries', 'Type a country, airport code or city') + '</div>'
 
 # ---------- routes ----------
 by_route = collections.defaultdict(list)
@@ -571,11 +571,11 @@ aircraft_page = pagehead('All aircraft', 'Aircraft', 'Every aircraft type you ha
     '<div id="v-type" class="view">' + \
     table('tt', [('Type', '', ''), ('Family', '', ''), ('Flights', 'n', 'descending'), ('Total km', 'n', ''), ('Avg km', 'n', ''),
                  ('Airlines', '', ''), ('Registrations', 'n', ''), ('Longest', 'nl', ''), ('First', 's', ''), ('Last', 's', '')],
-          trows, 'types', 'Type an aircraft, family or airline', tall=False) + '</div>' + \
+          trows, 'types', 'Type an aircraft, family or airline') + '</div>' + \
     '<div id="v-fam" class="view" hidden>' + \
     table('tfam', [('Family', '', ''), ('Types', 'nl', ''), ('Flights', 'n', 'descending'), ('Total km', 'n', ''), ('Avg km', 'n', ''),
                    ('Airlines', '', ''), ('Registrations', 'n', ''), ('Longest', 'nl', ''), ('First', 's', ''), ('Last', 's', '')],
-          fam_rows, 'families', 'Type a family, aircraft or airline', tall=False) + '</div>'
+          fam_rows, 'families', 'Type a family, aircraft or airline') + '</div>'
 
 # ---------- registrations ----------
 by_reg = collections.defaultdict(list)
@@ -632,7 +632,7 @@ airlines_page = pagehead('All airlines', 'Airlines', 'Airlines are counted by fl
            (by_al[new_al][0]['date'][:4], 'Newest airline', f"{esc(new_al)} · {ymd(by_al[new_al][0]['date'])}", None)]) + \
     table('tl', [('Airline', '', ''), ('Codes', '', ''), ('Flights', 'n', 'descending'), ('Share', 'n', ''), ('Total km', 'n', ''),
                  ('Routes', 'n', ''), ('Airports', 'n', ''), ('Aircraft', 'nl', ''), ('Longest flight', 'nl', ''),
-                 ('First', 's', ''), ('Last', 's', '')], lrows, 'airlines', 'Type an airline, code or aircraft type', tall=False)
+                 ('First', 's', ''), ('Last', 's', '')], lrows, 'airlines', 'Type an airline, code or aircraft type')
 
 # ---------- write ----------
 OUT = os.path.join(ROOT, 'public')
