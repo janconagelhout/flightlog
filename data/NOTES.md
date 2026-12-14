@@ -213,5 +213,6 @@ All now have an MSN. In brackets = likely, not confirmed for the flight date.
 - All remaining registrations researched via airhistory.net / airport-data.com; full results in data/airframes.csv.
 - Same-airframe matches are keyed on type family + MSN (Airbus/Boeing number each line separately, e.g. MSN 009 is both an A380 and an A350).
 - Only match so far: G-EZFM = OE-LKO (A319 MSN 4069).
-- Not found: HS-DMB (Nok Air, 1 Jan 2020).
+- Not found in the batch: HS-DMB (later resolved, see below).
 - N755EV (10185) and VN-A690 (4415) are bracketed: the source does not cover the flight date.
+- HS-DMB (Nok Air, 1 Jan 2020): (35276), found by Janco. Airhistory caption lists the airframe as B-KBR (Hong Kong Express), B-5835 (Hainan), F-HTVL, HS-DMB, F-HTVL (Transavia France). Nok Air lease from Dec 2019, the same pattern as sister HS-DMA (35274, ex F-HTVK, Nok lease Nov 2019–Aug 2020). No dated HS-DMB photo, so bracketed.
