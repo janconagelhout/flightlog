@@ -197,7 +197,7 @@ MAP = render_map(mapdata)
 STYLE = open(os.path.join(BUILD, 'style.css'), encoding='utf-8').read()
 SCRIPT = open(os.path.join(BUILD, 'site.js'), encoding='utf-8').read()
 PAGES = [('index', 'Summary'), ('flights', 'Flights'), ('airports', 'Airports'), ('routes', 'Routes'),
-         ('airlines', 'Airlines'), ('aircraft', 'Aircraft'), ('registrations', 'Registrations')]
+         ('airlines', 'Airlines'), ('aircraft', 'Aircraft'), ('airframes', 'Airframes')]
 
 
 def href(p): return './' if p == 'index' else f'{p}.html'
@@ -395,7 +395,7 @@ summary = f'''
   </header>
   <div class="map zmap" aria-label="Map of every route flown">{MAP['svg']}<span class="cap">Every route flown · pinch, Ctrl + scroll or +/− to zoom, drag to pan · amber = flown 6 times or more · dashed purple = planned only</span></div>
   {tiles([((N, P), 'Flights', '', 'flights'), ((len(codes), new_codes), 'Airports', '', 'airports'), ((len(countries), new_cc), 'Countries', '', 'airports'),
-          ((len(types), new_types), 'Aircraft types', '', 'aircraft'), (n_airframes, 'Different aircraft', f'{len(regs)} registrations', 'registrations'),
+          ((len(types), new_types), 'Aircraft types', '', 'aircraft'), (n_airframes, 'Different aircraft', f'{len(regs)} registrations', 'airframes'),
           ((f'~{round(hours / 24)}', P), 'Days in the air*', '', None)], four=False)}
   <div class="grid">
     <section class="years">
@@ -679,7 +679,7 @@ top_fr = max(by_frame.values(), key=lambda fl: (len(fl), yr(fl)))
 gap_fr = max((fl for fl in by_frame.values() if len(fl) > 1), key=yr)
 gap_years = yr(gap_fr)
 no_reg = sum(1 for f in past if not f['registration'])
-regs_page = pagehead('All aircraft registrations', 'Registrations',
+regs_page = pagehead('All airframes', 'Airframes',
                      'Every individual airframe you have flown on, identified by its manufacturer serial number (MSN). '
                      'The amber count shows how often you flew it; a blue tag marks an airframe you flew under more than one registration. '
                      'MSN in brackets = likely, not confirmed; † = scrapped, stored or withdrawn from use.'
@@ -725,7 +725,7 @@ OUT = os.path.join(ROOT, 'public')
 pages = {'index': ("Janco's Flight Log", summary), 'flights': ('Flights · Janco\'s Flight Log', flights_page),
          'airports': ('Airports · Janco\'s Flight Log', airports_page), 'routes': ('Routes · Janco\'s Flight Log', routes_page),
          'aircraft': ('Aircraft · Janco\'s Flight Log', aircraft_page),
-         'registrations': ('Registrations · Janco\'s Flight Log', regs_page), 'airlines': ('Airlines · Janco\'s Flight Log', airlines_page)}
+         'airframes': ('Airframes · Janco\'s Flight Log', regs_page), 'airlines': ('Airlines · Janco\'s Flight Log', airlines_page)}
 for p, (title, body) in pages.items():
     open(os.path.join(OUT, f'{p}.html'), 'w', encoding='utf-8').write(layout(p, title, body))
 print(f'Built {len(pages)} pages: {len(flown)} flown + {len(planned)} planned flights, {fmt(total_km)} km, {len(codes)} airports, '
