@@ -589,7 +589,7 @@ for fam, fl in sorted(by_fam.items(), key=lambda x: (-len(x[1]), x[0])):
     al = [k for k, _ in collections.Counter(airline(f['flight']) for f in fl).most_common()]
     nreg = len({f['registration'] for f in fl if f['registration']})
     lf = max(fl, key=lambda f: f['km'])
-    fam_rows.append(f'<tr{rcls(fl)}><td><b>{esc(fam)}</b></td><td data-s="{len(tys)}">{tip(tys, 2)}</td>{ccell(fl)}{ncell(tkm)}'
+    fam_rows.append(f'<tr{rcls(fl)}><td><b>{esc(fam)}</b></td><td data-s="{len(tys)}">{expander(tys, "aircraft types", stack=True)}</td>{ccell(fl)}{ncell(tkm)}'
                     f'{ncell(round(tkm / len(fl)))}<td data-s="{len(al)}">{expander(al, "airlines", stack=True)}</td>{ncell(nreg)}'
                     f'<td data-s="{round(lf["km"])}">{lf["dept"]}–{lf["arr"]} <span class="muted">{fmt(round(lf["km"]))} km</span></td>'
                     f'{dcell(fl[0]["date"])}{dcell(fl[-1]["date"])}</tr>')
