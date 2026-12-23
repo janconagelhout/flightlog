@@ -4,8 +4,9 @@
 import {geoNaturalEarth1, geoPath, geoGraticule10} from 'd3-geo';
 import {feature} from 'topojson-client';
 import fs from 'fs';
+import {fileURLToPath} from 'url';
 
-const here = new URL('.', import.meta.url).pathname;
+const here = fileURLToPath(new URL('.', import.meta.url));
 const LAND = JSON.parse(fs.readFileSync(here + '../data/land-110m.json'));
 const D = JSON.parse(fs.readFileSync(0, 'utf8'));
 const W = 1120, H = 520;

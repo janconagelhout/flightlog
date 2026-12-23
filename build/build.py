@@ -61,7 +61,7 @@ def city(c): return CITY.get(c, A[c]['city'])
 def esc(s): return html.escape(s or '')
 def fmt(n): return f'{n:,}'
 def ymd(d): return f'{d[:4]}-{d[4:6]}-{d[6:]}'
-def nice_date(d): return datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])).strftime('%-d %b %Y')
+def nice_date(d): return f"{int(d[6:])} {datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])).strftime('%b %Y')}"
 
 
 def type_name(t):
@@ -189,7 +189,7 @@ mapdata = {
 }
 def render_map(data):
     return json.loads(subprocess.run(['node', os.path.join(BUILD, 'map.mjs')], input=json.dumps(data), capture_output=True,
-                                     text=True, check=True).stdout)
+                                     encoding='utf-8', check=True).stdout)
 
 
 MAP = render_map(mapdata)
